@@ -12,6 +12,24 @@ the newest release heading below, and the release tag.
 ### Added
 - Queue unreleased changes here.
 
+## [3.1.0] - 2026-12-18
+
+### Added
+- **`<motion-marquee>`**: a line that runs sideways on its own and further while the page scrolls past, then settles
+  back to its own pace. The loop (`translate`, document timeline, a measured row width at `data-speed` px/s, running
+  only on screen) and the scroll push (`transform`, the marquee's view timeline, `--marquee-boost`) both run on every
+  item: nothing wider than an item moves (Safari left a 30,000 px moving track partly unpainted) and nothing is
+  composited additively. `data-reverse`, a pause button (`[data-marquee-toggle]`), still under reduced motion and
+  without JavaScript. Tested in Chromium, WebKit and Firefox, including that the items cover the line at both ends of
+  the loop and of the scroll.
+
+### Changed
+- **Rails change direction only from rest.** A `<motion-pin data-rail>` now pins, holds still for `--rail-dwell`
+  (`clamp(6rem, 18lvh, 12.5rem)`, 100–200 px of scroll), eases in and out on `--rail-ease` (sine in-out,
+  `cubic-bezier(0.37, 0, 0.63, 1)`, peaking near 1.6 times the mean speed), lands on the last panel, holds again and
+  releases. The runway grows by two dwells; the ticker path under Lenis eases the same curve. `--rail-dwell: 0px`
+  with a linear `--rail-ease` gives the old rail back.
+
 ## [3.0.1] - 2026-12-18
 
 ### Fixed
@@ -531,7 +549,8 @@ scrubbed-video scene per page, looping video, header ink that follows the sectio
 scroll wells, and brownfield coexistence with GSAP and Lenis, for Motion and GSAP, plus the
 static audit, the runtime verifier and the anchor check.
 
-[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v3.0.0
 [2.2.1]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.2.1

@@ -47,7 +47,16 @@ html:not([data-motion]) motion-pin > [data-pin-stage] {
   motion-pin > [data-pin-stage] > [data-act] { position: static; opacity: 1; }
 }
 
-/* Rail: a track of panels the stage moves sideways. Gutters are the track's padding, never the stage's. */
+/* Rail: a track of panels the stage moves sideways. Gutters are the track's padding, never the stage's.
+   Its choreography: pin, hold still for --rail-dwell of scroll (about 100–200 px, so the change of direction is
+   noticed), ease in, travel, ease into the last panel, hold again, release. Sine in-out peaks near 1.6 times the mean
+   speed; a steeper curve lurches in the middle of a scroll. --rail-dwell: 0px gives the old linear rail with no holds
+   when --rail-ease is linear too. The dwell is registered so the element reads it in px. */
+@property --rail-dwell { syntax: '<length>'; inherits: true; initial-value: 0px; }
+motion-pin[data-rail] {
+  --rail-dwell: clamp(6rem, 18lvh, 12.5rem);
+  --rail-ease: cubic-bezier(0.37, 0, 0.63, 1);
+}
 motion-pin [data-rail-track] { display: flex; height: 100%; }
 motion-pin [data-rail-track] > * { flex: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -60,7 +69,7 @@ motion-pin [data-rail-track] > * { flex: none; }
 @supports (animation-timeline: scroll()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     html[data-motion]:not([data-scroll-authority='lenis']) motion-pin [data-rail-track][data-rail-timeline] {
-      animation: rail-slide linear both;
+      animation: rail-slide var(--rail-ease, linear) both;
       animation-timeline: scroll(root block);
       animation-range: var(--rail-from) var(--rail-to);
     }

@@ -1,6 +1,6 @@
 {
   "name": "scroll-animation-skill",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "Build, fix and review scroll and page motion for websites in plain HTML, Astro or Next.js: an arrival gate so nothing animates twice, cross-document view transitions, CSS entrances and reveals, scroll effects, pinned scenes and rails, scrim loaders, video loops, image sequences and canvas scenes in workers, with GSAP for choreography and Lenis only where inertia is the concept.",
   "author": {
     "name": "gabros20",

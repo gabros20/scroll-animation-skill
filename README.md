@@ -34,7 +34,8 @@ skills/scroll-animation/           the skill: ./install.sh copies this folder in
   assets/                          the pack, copied into a project as src/motion/
     core/                          gate.js (inline), arrival.js, ticker.js, motion.css, view-transition.html,
                                    split-words.js, reduced.js
-    elements/                      motion-reveal, motion-pin, motion-video, motion-sequence, motion-scene
+    elements/                      motion-reveal, motion-pin, motion-marquee, motion-video, motion-sequence,
+                                   motion-scene
     loading/                       motion-loader (scrim), preload.js (preload gate)
     media/                         sequence-worker.js, scene-worker.js
     scroll/                        scroll-fx.css, lenis.js, gsap.js

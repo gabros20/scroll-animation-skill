@@ -16,7 +16,9 @@ Playwright's Chromium, WebKit and Firefox (Chromium 161, WebKit 27.2, Firefox 16
 | View-transition opt-in: stylesheet 0/12 (Chrome) and 5/12 (Chromium); inline 12/12 | the website starter's navigation test; `tests/stacks/astro.test.mjs` requires a transition on each of 12 links |
 | Arrival: no entrance under a transition; history at rest; holds; failsafe | `tests/browser/arrival.test.mjs`, `loading.test.mjs` |
 | Prerendered pages arrive once, after activation | `tests/manual/prerender-lab.mjs` (plain Chrome) |
-| Pin ruler, acts, rail travel | `tests/browser/pin.test.mjs` |
+| Pin ruler, acts, rail travel; the rail's dwell (144 px at 800 px tall), sine ease within 0.5% of the travel | `tests/browser/pin.test.mjs` |
+| Marquee: loop at data-speed px/s, scroll push, pause, no gap at either end of loop or scroll, nothing wider than an item moving | `tests/browser/marquee.test.mjs` (the gap check mutation-tested) |
+| Safari leaving a 30,000 px moving track partly unpainted; the rail and marquee feel (dwell 100–200 px, sine, timer plus scroll push) | a production site in desktop Safari, December 2026, judged by eye; WebKit screenshots re-raster and cannot show it |
 | Lenis: ScrollTrigger one frame late without the scroll hook | `tests/browser/smooth.test.mjs` (mutation-tested) |
 | Decode stalls per engine, burst versus two in flight versus worker | `tests/manual/decode-measure.mjs` |
 | Sequence, video, scene behaviour and fallbacks | `tests/browser/sequence.test.mjs`, `video.test.mjs`, `scene.test.mjs` |

@@ -1,13 +1,14 @@
 # Scroll: CSS effects, pinned scenes, rails and smooth scroll
 
 Purpose: motion that follows the reader's scroll position: decoration in CSS, pinned scenes and horizontal rails with
-`<motion-pin>`, and when (rarely) to add Lenis.
+`<motion-pin>`, marquees with `<motion-marquee>`, and when (rarely) to add Lenis.
 Read when: parallax, scroll fades, a reading-progress bar, "pin this section", stacked acts, a horizontal rail, a
-section that stops pinning, Lenis or "smooth scroll", a scrub one frame behind.
+marquee or ticker line, a section that stops pinning, Lenis or "smooth scroll", a scrub one frame behind.
 Skip when: the motion plays once when content arrives (→ [entrances.md](entrances.md)); a timeline with many
 coordinated parts (→ [gsap.md](gsap.md), built on a pin from here).
 Inputs: the sections that scroll-link, the runway each needs, whether inertia is part of the concept.
-Produces: `data-scroll-fx` attributes, `<motion-pin>` markup with acts or a rail, optional `enableLenis()`.
+Produces: `data-scroll-fx` attributes, `<motion-pin>` markup with acts or a rail, `<motion-marquee>` markup, optional
+`enableLenis()`.
 
 ## Contents
 
@@ -16,9 +17,10 @@ Produces: `data-scroll-fx` attributes, `<motion-pin>` markup with acts or a rail
 3. Pinned scenes: motion-pin
 4. Acts
 5. Rails
-6. Driving things from a pin
-7. Smooth scroll: Lenis, off by default
-8. Rules that keep pins pinning
+6. Marquees
+7. Driving things from a pin
+8. Smooth scroll: Lenis, off by default
+9. Rules that keep pins pinning
 
 ## 1. The ladder for scroll
 
@@ -94,17 +96,60 @@ paint.
 
 ```html
 <motion-pin data-rail>
-  <div data-pin-stage><ul data-rail-track>…panels…</ul></div>
+  <div data-pin-stage><ul data-rail-track tabindex="0" aria-label="…">…panels…</ul></div>
 </motion-pin>
 ```
 
-The element sizes its own height to the track's exact travel (last panel's far edge plus margin plus the track's end
-padding, minus the stage width), so the last panel lands at the stage's edge exactly at progress 1. Where CSS scroll
-timelines run and the native scroller owns the page, the move is a `scroll(root)` timeline with px offsets
-(compositor). Under Lenis or without timelines, the ticker writes `translate`. Reduced motion and no JavaScript: a
-native horizontal scroller with snapping.
+A rail turns the reader's vertical scroll sideways and back. **Change direction only from rest**, so the turn is
+noticed and never jolts:
 
-## 6. Driving things from a pin
+1. **Pin.** The stage sticks; nothing moves yet.
+2. **Dwell.** `--rail-dwell` of scroll (`clamp(6rem, 18lvh, 12.5rem)`, 100–200 px) with the stage still: the reader
+   sees the scene settle before it turns.
+3. **Ease in, travel, ease out.** `--rail-ease`, sine in-out `cubic-bezier(0.37, 0, 0.63, 1)`: it peaks near 1.6
+   times the mean speed. A steep in-out such as `cubic-bezier(0.65, 0, 0.35, 1)` peaks near 2.4 times and lurches in
+   the middle of a scroll; linear starts and stops dead.
+4. **Dwell** on the last panel, at the stage's edge.
+5. **Release.** The page scrolls on.
+
+The element sizes its own height to the track's exact travel (last panel's far edge plus margin plus the track's end
+padding, minus the stage width) plus two dwells. Where CSS scroll timelines run and the native scroller owns the
+page, the move is a `scroll(root)` timeline with px offsets between the dwells (compositor, in the scroll's own frame);
+under Lenis or without timelines the ticker writes `translate` on the same sine. `--p` stays the raw progress through
+the whole pin. `--rail-dwell: 0px` with a linear `--rail-ease` is the plain rail. Give the stage's own copy (a heading,
+a counter, a progress bar) the same range and ease so everything turns together. Reduced motion and no JavaScript: a
+native horizontal scroller with snapping, focusable for the keyboard.
+
+## 6. Marquees
+
+```html
+<motion-marquee data-speed="80">
+  <div data-marquee-track>
+    <ul data-marquee-row><li>…</li><li>…</li></ul>
+    <ul data-marquee-row aria-hidden="true"><li>…</li><li>…</li></ul>
+  </div>
+  <button type="button" data-marquee-toggle hidden data-pause="Pause" data-play="Play" aria-label="Pause">…</button>
+</motion-marquee>
+```
+
+The default marquee runs on its own and runs further while the page scrolls past it, then settles back to its own
+pace: alive when nobody scrolls, answering when somebody does.
+
+- **Its own loop:** every item moves one row width (measured by a ResizeObserver and again after fonts) at
+  `data-speed` px/s, default 80, on the document timeline; only while on screen (`data-running`).
+- **A scroll push:** every item also moves `--marquee-boost` (default `-45vw`) over the marquee's view timeline
+  (`cover`): scrolling down pushes the line on, scrolling up holds it back. CSS only; no script while scrolling.
+- **Both on each item, each on its own property:** the loop on `translate`, the push on `transform`; the browser
+  applies one after the other. Nothing wider than an item moves (Safari left parts of a 30,000 px moving track
+  unpainted) and nothing needs `animation-composition: add` (an additive scroll animation flicked on iOS 26).
+- **Rows:** two copies of the list; the second `aria-hidden`. Each row at least the screen plus the boost wide (1.45
+  screens by default): repeat the items, and hide the repeats from screen readers. `data-reverse` runs it the other
+  way, both motions reversed.
+- **Pause:** anything moving by itself for more than 5 s needs one (WCAG 2.2.2). The button toggles `data-paused`,
+  `aria-pressed` and its label; the scroll push still follows the reader's own scroll.
+- Reduced motion and no JavaScript: the first row stands still, the button stays hidden.
+
+## 7. Driving things from a pin
 
 - CSS: read `--p` on the stage (`opacity: calc(var(--p) * 2)`, a `clip-path` from it).
 - JavaScript: `pin.onProgress((p) => …)` returns an unsubscribe; `pin.progress` reads the latest. Called on the
@@ -113,7 +158,7 @@ native horizontal scroller with snapping.
   [scenes.md](scenes.md)).
 - GSAP: a paused timeline whose `progress()` you set from `onProgress`, so ScrollTrigger isn't needed at all.
 
-## 7. Smooth scroll: Lenis, off by default
+## 8. Smooth scroll: Lenis, off by default
 
 Native scrolling runs at 120 Hz where Safari caps Lenis at 60 (30 in Low Power Mode), keeps scroll-snap and wheel
 over iframes, and CSS timelines read the current frame. Turn Lenis on per page only where weighted inertia is part
@@ -141,7 +186,7 @@ What `enableLenis` sets, and why:
 - Never with CSS `scroll-behavior: smooth` (a second smoothing). Nested scrollers: `data-lenis-prevent`. Modals:
   `lenis.stop()` / `start()`.
 
-## 8. Rules that keep pins pinning
+## 9. Rules that keep pins pinning
 
 - No `overflow: hidden` or `auto` on any ancestor of a pin or a `view()` element: it becomes the scroll container and
   sticky stops (use `overflow: clip`). Not on `html` or `body` either: `overflow-x: hidden` there freezes scroll

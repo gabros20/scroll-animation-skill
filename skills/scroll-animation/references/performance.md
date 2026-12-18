@@ -30,6 +30,10 @@ Cheapest first; climb only with a named need:
 Animating `width`, `height`, `top`, `filter: blur()` on large areas, or `box-shadow` on scroll costs layout or paint
 every frame: budget it or don't.
 
+**Many small moving boxes, never one very wide one.** Safari left parts of a 30,000 px marquee track unpainted while
+it moved (desktop, real device; a screenshot re-rasters and hides it). Move each item, as `<motion-marquee>` and the
+rail's panels allow; a moving box wider than a few screens is a bug.
+
 ## 2. Budgets
 
 - **A frame is 16.7 ms at 60 Hz, 8.3 ms at 120 Hz.** Per-frame JavaScript for all motion together: under 4 ms on a

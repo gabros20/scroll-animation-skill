@@ -9,6 +9,7 @@ declare module 'react' {
     interface IntrinsicElements {
       'motion-reveal': MotionProps;
       'motion-pin': MotionProps;
+      'motion-marquee': MotionProps;
       'motion-video': MotionProps;
       'motion-sequence': MotionProps;
       'motion-scene': MotionProps & { scene?: string; load?: 'visible' | 'interaction' };

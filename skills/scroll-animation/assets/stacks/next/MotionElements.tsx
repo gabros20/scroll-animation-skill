@@ -8,6 +8,7 @@ export function MotionElements() {
   useEffect(() => {
     void import('../../elements/motion-reveal.js');
     // void import('../../elements/motion-pin.js');
+    // void import('../../elements/motion-marquee.js');
     // void import('../../elements/motion-video.js');
     // void import('../../loading/motion-loader.js');
   }, []);

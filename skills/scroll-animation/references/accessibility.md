@@ -16,6 +16,7 @@ Produces: a reduced-motion alternative per section, pause controls, checks.
 | `data-enter`, `<motion-reveal>` | visible at once; a live switch reveals at once | visible |
 | `data-scroll-fx` | off (the static style is the finished state) | finished state |
 | `<motion-pin>` | stage in normal flow; a rail becomes a native snapping scroller | same |
+| `<motion-marquee>` | the first row stands still; the pause button stays hidden | same |
 | `<motion-video>` | poster, never fetched or played; a live switch pauses | poster |
 | `<motion-sequence>` | poster only, nothing fetched | poster |
 | `<motion-scene>` | poster; an interaction scene renders one still | poster |
@@ -30,7 +31,8 @@ A live change of `prefers-reduced-motion` while the page is open stops or settle
 - **A reduced-motion alternative per section** in the scene ledger: what the reader sees instead (the end state, a
   poster, a static diagram), never just "no animation" over content that only makes sense moving.
 - **Pause controls** for anything moving by itself for more than 5 s (WCAG 2.2.2): `<motion-video>`'s
-  `[data-video-toggle]`, a button for a marquee or a playing scene. Visible, labelled, keyboard reachable.
+  `[data-video-toggle]`, `<motion-marquee>`'s `[data-marquee-toggle]`, a button for a playing scene. Visible,
+  labelled, keyboard reachable.
 - **GSAP and scenes** you write: check `prefersReducedMotion()` or `gsap.matchMedia()`, jump to the end state.
 - **No flashing** above three times a second; no large-area parallax under reduced motion (vestibular triggers).
 

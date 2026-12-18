@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Marquee</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-marquee.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-marquee.js"></script>
+<style>
+  main { padding: 0; }
+  motion-marquee { margin-block: 2rem; font-size: 6rem; line-height: 1.2; white-space: nowrap; }
+  [data-marquee-row] > li { padding-right: 1em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Marquee</h1>
+  <motion-marquee id="line">
+    <div data-marquee-track>
+      <ul data-marquee-row><li>Static HTML</li><li>CSS motion</li><li>View transitions</li><li>Light DOM</li><li>Scenes</li><li>No framework</li></ul>
+      <ul data-marquee-row aria-hidden="true"><li>Static HTML</li><li>CSS motion</li><li>View transitions</li><li>Light DOM</li><li>Scenes</li><li>No framework</li></ul>
+    </div>
+    <button type="button" data-marquee-toggle hidden data-pause="Pause" data-play="Play" aria-label="Pause">II</button>
+  </motion-marquee>
+  <motion-marquee id="back" data-reverse data-speed="60">
+    <div data-marquee-track>
+      <ul data-marquee-row><li>Forma</li><li>Soma</li><li>Tempo</li><li>Forma</li><li>Soma</li><li>Tempo</li></ul>
+      <ul data-marquee-row aria-hidden="true"><li>Forma</li><li>Soma</li><li>Tempo</li><li>Forma</li><li>Soma</li><li>Tempo</li></ul>
+    </div>
+  </motion-marquee>
+  <div class="tall"></div>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

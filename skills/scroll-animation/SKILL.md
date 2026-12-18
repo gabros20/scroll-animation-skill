@@ -35,7 +35,7 @@ reversible option.
 Start on the lowest rung that does the job; climb only with a named need.
 
 1. **CSS** in the HTML: `data-enter` entrances, `data-scroll-fx` scroll decoration, view transitions.
-2. **Custom elements** (`motion-*`): behaviour that needs the browser: reveals, pins, rails, video, sequences,
+2. **Custom elements** (`motion-*`): behaviour that needs the browser: reveals, pins, rails, marquees, video, sequences,
    scenes, the loader. Light DOM, attributes in, `data-state` out, cleaned up on disconnect.
 3. **GSAP**: choreography only (four or more coordinated parts, scrubbed timelines, SplitText, Flip), awaiting
    arrival, on the shared ticker.
@@ -58,7 +58,7 @@ measure better.
 | How a page appears; page transitions; "it animates twice"; entrances under a transition or replaying on back | [arrival.md](references/arrival.md) | `core/gate.js`, `core/arrival.js`, `core/view-transition.html`, `core/motion.css` |
 | First-screen entrances, headings by word, reveals on scroll; timing and taste | [entrances.md](references/entrances.md) | `data-enter`, `core/split-words.js`, `elements/motion-reveal` |
 | A preloader or scrim, a preload gate, fonts, a lot starting at load, moving work to workers | [loading.md](references/loading.md) | `loading/motion-loader`, `loading/preload.js`, `afterArrival()` |
-| Parallax, scroll fades, progress bars; pinned scenes, acts, rails; Lenis | [scroll.md](references/scroll.md) | `scroll/scroll-fx.css`, `elements/motion-pin`, `scroll/lenis.js` |
+| Parallax, scroll fades, progress bars; pinned scenes, acts, horizontal rails, marquees; Lenis | [scroll.md](references/scroll.md) | `scroll/scroll-fx.css`, `elements/motion-pin`, `elements/motion-marquee`, `scroll/lenis.js` |
 | A timeline of many parts, SplitText, Flip, ScrollTrigger; GSAP fighting CSS | [gsap.md](references/gsap.md) | `scroll/gsap.js`, `core/ticker.js` |
 | Background loops, scrubbed image sequences, decode jank, encoding | [media.md](references/media.md) | `elements/motion-video`, `elements/motion-sequence`, `media/sequence-worker.js`, the media CLI |
 | WebGL or canvas sections, OffscreenCanvas, poster hand-off | [scenes.md](references/scenes.md) | `elements/motion-scene`, `media/scene-worker.js` |

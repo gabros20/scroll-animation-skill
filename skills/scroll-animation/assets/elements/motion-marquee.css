@@ -1,0 +1,50 @@
+/*
+  motion-marquee.css: a line that loops sideways and is pushed further by the scroll (elements/motion-marquee.js).
+  Every item carries both motions, each on its own property, so neither is composited additively (an additive
+  scroll animation flicked on iOS 26 at each change of direction) and nothing wider than an item moves (Safari left
+  parts of a 30,000 px moving track unpainted):
+  - the loop animates `translate` on the document timeline, one row width per --marquee-duration;
+  - the boost animates `transform` on the marquee's view timeline, --marquee-boost over its crossing of the viewport.
+  The two properties apply one after the other, so the moves add up without animation-composition.
+  Reverse runs both backwards, so either way the items sit between 0 and (row width + boost) to the left: each row
+  must be at least the screen plus the boost wide (with the default boost, 1.45 screens). Repeat the items.
+  Without JavaScript, view timelines or motion: the first row stands still.
+*/
+motion-marquee {
+  --marquee-boost: -45vw;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  view-timeline: --motion-marquee block;
+}
+motion-marquee > [data-marquee-track] { display: flex; width: max-content; }
+motion-marquee [data-marquee-row] { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] motion-marquee[data-ready] [data-marquee-row] > * {
+    animation: motion-marquee-loop var(--marquee-duration, 60s) linear infinite paused;
+  }
+  html[data-motion] motion-marquee[data-ready][data-running]:not([data-paused]) [data-marquee-row] > * {
+    animation-play-state: running;
+  }
+  html[data-motion] motion-marquee[data-reverse] [data-marquee-row] > * { animation-direction: reverse; }
+  @supports (animation-timeline: view()) {
+    /* timeline and range after the shorthand, which resets them */
+    html[data-motion] motion-marquee[data-ready] [data-marquee-row] > * {
+      animation:
+        motion-marquee-loop var(--marquee-duration, 60s) linear infinite paused,
+        motion-marquee-boost linear both;
+      animation-timeline: auto, --motion-marquee;
+      animation-range: normal, cover;
+    }
+    html[data-motion] motion-marquee[data-ready][data-running]:not([data-paused]) [data-marquee-row] > * {
+      animation-play-state: running, running;
+    }
+    html[data-motion] motion-marquee[data-reverse] [data-marquee-row] > * { animation-direction: reverse, reverse; }
+  }
+}
+@keyframes motion-marquee-loop { to { translate: calc(var(--marquee-shift, 0px) * -1) 0; } }
+@keyframes motion-marquee-boost { to { transform: translateX(var(--marquee-boost)); } }
+/* The pause button sits over the line's end; style its look in the page. */
+motion-marquee > [data-marquee-toggle] { position: absolute; top: 50%; right: 1rem; translate: 0 -50%; }
