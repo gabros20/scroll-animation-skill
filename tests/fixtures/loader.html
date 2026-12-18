@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-hold="loader">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Loader</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/loading/motion-loader.css">
+<script type="module" src="/skills/scroll-animation/assets/loading/motion-loader.js"></script>
+</head>
+<body>
+<motion-loader role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" data-inert="main" data-probe="loader"><span class="loader-bar"></span></motion-loader>
+<main>
+  <h1 data-enter="words" class="split" data-probe="h1"><span class="word">Behind</span> <span class="word">the</span> <span class="word">scrim</span></h1>
+  <a id="next" href="/tests/fixtures/loader.html">Again</a>
+  <img data-preload src="/slow/800/tests/.scratch/hero.jpg" width="2400" height="1350" alt="" style="width: 40vw; height: auto">
+</main>
+</body>
+</html>

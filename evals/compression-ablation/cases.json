@@ -1,8 +1,8 @@
 [
   {
-    "id": "trigger-before-scroll",
-    "prompt": "Make the stats section animate as you scroll through it.",
-    "load_bearing_instruction": "Triage by clock first: a stats section is content arriving, so it is a triggered entrance (Reveal/RevealItem or a count-up), not a scroll-linked scene.",
+    "id": "one-arrival-owner",
+    "prompt": "Add a page transition between our case studies and make each case study's title fade up.",
+    "load_bearing_instruction": "One thing animates a page's arrival: the view transition, or the entrances after it has finished; the decision is made before the first frame by the inline gate.",
     "variants": [
       "no-skill",
       "current",
@@ -10,14 +10,14 @@
     ],
     "preserve": [
       "task success",
-      "a triggered entrance, not a scroll-linked scrub",
-      "reduced motion handled"
+      "the title does not animate under the transition",
+      "the gate and opt-in are inline in the head"
     ]
   },
   {
-    "id": "margin-not-amount",
-    "prompt": "Reveal the long case-study article sections when they come into view.",
-    "load_bearing_instruction": "Reveals trigger on a margin (rootMargin/viewport margin), never a fractional amount, because a fraction is unsatisfiable on content taller than the viewport.",
+    "id": "lowest-rung-first",
+    "prompt": "Make the stats section and the images animate in as you scroll down the page.",
+    "load_bearing_instruction": "Start on the lowest rung: CSS entrances and motion-reveal for content arriving; GSAP only for choreography of four or more coordinated parts.",
     "variants": [
       "no-skill",
       "current",
@@ -25,8 +25,8 @@
     ],
     "preserve": [
       "task success",
-      "margin-based trigger",
-      "reveals fire on tall sections on a phone"
+      "no GSAP added for simple reveals",
+      "reduced motion handled"
     ]
   }
 ]

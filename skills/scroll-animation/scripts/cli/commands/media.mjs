@@ -1,9 +1,9 @@
-// media.mjs — scroll-animation media probe|scrub|loop|sequence|poster <input> [--out] [flags]
+// media.mjs: scroll-animation media probe|scrub|loop|sequence|poster <input> [--out] [flags]
 // ffmpeg/ffprobe recipes live in scripts/lib/media.mjs; this is argv parsing and printing only.
 
 import { existsSync } from 'node:fs'
 import { join, resolve as resolvePath } from 'node:path'
-import { MediaRangeError, checkFfmpeg, encodeLoop, encodeScrub, extractPoster, extractSequence, formatFps, posterFor, probeVideo } from '../../lib/media.mjs'
+import { checkFfmpeg, encodeLoop, encodeScrub, extractPoster, extractSequence, posterFor, probeVideo } from '../../lib/media.mjs'
 import { numFlag } from '../args.mjs'
 import { CliError, c, fail } from '../ui.mjs'
 
@@ -16,11 +16,10 @@ export const MEDIA_USAGE = `scroll-animation media <command> <input> [--out <pat
       faststart, audio; verdicts scrub-ready (all-intra or GOP <= 2) and web-safe (H.264
       High/Main, yuv420p, faststart)
   media scrub <input> [--out] [--width px] [--crf 23] [--fps n] [--mobile width]
-      all-intra H.264 for scrubbing (references/video.md §1) + a --mobile variant + a poster
-  media loop <input> [--out] [--width px] [--fps n] [--crf 23] [--loop-from frame]
-      web-safe loop encode (one GOP, qcomp=1, faststart, no audio) + a poster; --loop-from N also
-      keys frame N for an intro-then-seam loop (references/video.md §10), ends the file on one spare
-      clone of the last frame for LoopVideo's early wrap, and prints LoopVideo's loopFromFrame/fps
+      all-intra H.264 for a video scrubbed by currentTime + a --mobile variant + a poster
+      (prefer media sequence and <motion-sequence>: references/media.md)
+  media loop <input> [--out] [--width px] [--fps n] [--crf 23]
+      web-safe loop for <motion-video> (one GOP, qcomp=1, faststart, no audio) + a poster
   media sequence <input> --out <dir> [--frames 24] [--width px] [--quality 80] [--mobile-width px]
       N evenly spaced frames to <dir>/0001.webp… + manifest.json; --mobile-width adds <dir>/mobile/
   media poster <input> [--out] [--at 0]
@@ -80,20 +79,12 @@ function runScrub(input, flags) {
 }
 
 function runLoop(input, flags) {
-  const options = {
+  return encodeLoop(input, {
     out: strFlag(flags, 'out'),
     width: posIntFlag(flags, 'width'),
     fps: posIntFlag(flags, 'fps'),
-    crf: numFlag(flags, 'crf', { def: 23, min: 0, max: 51, integer: true }),
-    loopFrom: posIntFlag(flags, 'loop-from')
-  }
-  try {
-    return encodeLoop(input, options)
-  } catch (err) {
-    // A seam frame the clip doesn't have is a usage error, like any other bad flag value.
-    if (err instanceof MediaRangeError) fail(`--loop-from: ${err.message}`, 2)
-    throw err
-  }
+    crf: numFlag(flags, 'crf', { def: 23, min: 0, max: 51, integer: true })
+  })
 }
 
 function runSequence(input, flags) {
@@ -134,11 +125,6 @@ function printScrub(r) {
 function printLoop(r) {
   console.log(`${c.green('✓')} ${r.primary}`)
   console.log(`${c.green('✓')} ${r.poster} ${c.dim('(poster)')}`)
-  if (r.loopFrom === undefined) return
-  const fps = formatFps(r.fps)
-  console.log(`  keyframes at frames 0 and ${r.loopFrom}; ${r.contentFrames} frames + 1 spare (a clone of the last, for LoopVideo's early wrap) = ${r.frames} in the file`)
-  console.log('  pass the seam to LoopVideo:')
-  console.log(`    loopFromFrame={${r.loopFrom}} fps={${fps}}   ${c.dim(`(GSAP: data-loop-from-frame="${r.loopFrom}" data-fps="${fps}")`)}`)
 }
 
 function formatBytes(n) {

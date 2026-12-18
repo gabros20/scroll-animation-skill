@@ -1,35 +1,47 @@
 # Sources
 
-**Purpose:** Record the outside sources whose ideas shaped this pack, with each one's licence and what it informed.
+Purpose: where the pack's rules and numbers come from, so a reader can check one before changing it.
+Read when: a rule seems wrong for a case, a number needs re-measuring, or a browser has changed.
+Skip when: building; the other references carry the rules.
+Inputs: the rule or number in question.
+Produces: its origin: a measurement in the skill repository's tests, a survey, or a specification.
 
-**Read when:** someone asks where a rule or number came from, or whether a source's text may be reused; or a change
-draws on a new outside source.
-**Skip when:** doing motion work: no build decision depends on this file.
+## Measured in the skill repository
 
-**Inputs:** the rule or number in question.
-**Produces:** its origin and licence; a new row when a source is added.
+Every browser number in the references comes from a test or lab script in the skill's repository (`tests/`), run in
+Playwright's Chromium, WebKit and Firefox (Chromium 161, WebKit 27.2, Firefox 162, December 2026) unless noted:
 
-Most of this pack was paid for by its own builds: the production site it was extracted from, the browser spikes
-(S1–S11) and the device passes. Those need no row. Everything below is written in this pack's own words: no text or
-code was copied. Permissive sources (MIT, Apache-2.0) were adapted; an unlicensed one only prompted a check.
+| Finding | Where |
+|---|---|
+| View-transition opt-in: stylesheet 0/12 (Chrome) and 5/12 (Chromium); inline 12/12 | the website starter's navigation test; `tests/stacks/astro.test.mjs` requires a transition on each of 12 links |
+| Arrival: no entrance under a transition; history at rest; holds; failsafe | `tests/browser/arrival.test.mjs`, `loading.test.mjs` |
+| Prerendered pages arrive once, after activation | `tests/manual/prerender-lab.mjs` (plain Chrome) |
+| Pin ruler, acts, rail travel | `tests/browser/pin.test.mjs` |
+| Lenis: ScrollTrigger one frame late without the scroll hook | `tests/browser/smooth.test.mjs` (mutation-tested) |
+| Decode stalls per engine, burst versus two in flight versus worker | `tests/manual/decode-measure.mjs` |
+| Sequence, video, scene behaviour and fallbacks | `tests/browser/sequence.test.mjs`, `video.test.mjs`, `scene.test.mjs` |
+| React runs passive effects after `<ViewTransition>` finishes; the hold is required | `tests/stacks/next.test.mjs` (mutation-tested) |
+| Astro CSP covers the gate and opt-in; 12 transitions, no flips | `tests/stacks/astro.test.mjs` |
+| CSS scroll-timeline rules (guarding, shorthand order, composition, svh range) | v2's scroll-effects suite (Chromium 153, WebKit 26.6, Firefox 155) |
+| iOS video priming (frame 240 ms later on iOS 18.3) | v2 device notes |
 
-## Design-fold sources (2026-11)
+## Survey
 
-| Source | Licence | What it informed |
-|---|---|---|
-| `nateherkai/scroll-craft` | MIT | dead scroll, contrast over moving media, the slides, the device diagnostic, the layered hero and pointer depth, rail travel and clipped headings, the one-sided crossfade, the prime retry on activation and the stuck seek, the portrait mobile tier, footage preparation, the peak and the ending, a clip on tight type |
-| `MengTo/skills` | MIT | path independence and jumps across scenes, gating CSS loops, the route-cycle probe, a preloader that keeps moving, the progress line through steps, wipe direction, a particle layer's place in the scroll budget, judging a canvas on the composed page, the per-frame lerp conversion |
-| `emilkowalski/skills` | MIT | one entrance per container, the move varied by role, the fast reader's cost of a reveal on every section, Motion's accelerated transforms |
-| `ibelick/motion-primitives` | MIT | a marquee's pace from a speed |
-| `Leonxlnx/cinetic` | MIT | beats that overlap, the geometric zoom |
-| `jpoindexter/typography-skills` | MIT | variable-font axes re-lay out the line |
-| `jakubkrehel/skills` | MIT | `MotionConfig` still animates `filter` |
-| `paper-design/shaders` | Apache-2.0 | releasing the WebGL context on unmount |
-| `pbakaus/impeccable` | Apache-2.0 | checking a view transition on sampled frames |
-| `juliobsz/skills` | MIT | one driver per navigation, `loading.tsx` under a curtain |
-| `DevMartinese/awwwards-animations-skill` | inspiration, unlicensed | prompted the Lenis `lerp`/`duration` check only; the rule comes from Lenis's source |
+56 animated Astro sites, December 2026: routing approach, how arrival is owned, gates, failsafes, preloaders. The
+sites that informed the arrival rule: tirus.app (cross-fade owns in-site arrivals, gate from `navigation.activation`),
+thelonelypixel.co.uk (own transition, arrival promise, 4 s failsafe), madegood.space (entrance right after the
+transition), nettiesbees.com (shared element via `pageswap`/`pagereveal`), Shopify Horizon (open source: CSS on
+`::view-transition-new`, inline classic `pagereveal` handler), Codrops Interlude (ClientRouter patterns).
 
-**Checked against primary sources**, where a fold rests on a fact: Playwright's release notes (1.57 bundles Chrome for
-Testing), Motion's changelog (14.2.0, accelerated independent transforms), Lenis 1.3.26's source (a numeric `duration`
-wins over `lerp`, the reverse of its README), three r186 (`dispose()` keeps the context; `forceContextLoss()` frees
-it) and HTML's activation-triggering events (`touchend`, not `touchstart`).
+## Specifications and documentation
+
+- Cross-document view transitions, `pagereveal`, `pageswap`:
+  https://developer.chrome.com/docs/web-platform/view-transitions/cross-document
+- `navigation.activation`: https://developer.mozilla.org/en-US/docs/Web/API/Navigation/activation
+- Scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
+- WCAG 2.2.2 Pause, Stop, Hide: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+- GSAP: https://gsap.com/docs/v3/ (ScrollTrigger, ticker, `gsap.context`, `gsap.matchMedia`)
+- Lenis 1.3: https://github.com/darkroomengineering/lenis
+- React `<ViewTransition>`: https://react.dev/reference/react/ViewTransition
+- Next.js templates: https://nextjs.org/docs/app/api-reference/file-conventions/template
+- Astro: https://docs.astro.build (security.csp, `?raw` imports, integrations)

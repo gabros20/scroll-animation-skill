@@ -1,0 +1,18 @@
+---
+// A heading whose words rise in when the page arrives (core/motion.css, data-enter="words"). Split at build time, so
+// the first frame already has the words in place and nothing waits for JavaScript. The words are ordinary text with
+// real spaces between them; without motion they are plain inline text.
+import { splitWords } from '../../core/split-words.js';
+
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  /** Position in the page's entrance cascade, 0–5 (data-enter-order). */
+  order?: number;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { text, as: Tag = 'h1', order, class: className, ...attrs } = Astro.props;
+const words = splitWords(text);
+---
+<Tag {...attrs} class:list={['split', className]} data-enter="words" data-enter-order={order}>{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="word">{word}</span></Fragment>)}</Tag>

@@ -1,4 +1,4 @@
 #!/usr/bin/env node
-// scroll-animation — the scroll-animation CLI. `scroll-animation help` for commands.
+// scroll-animation: the media CLI (ffmpeg recipes). `scroll-animation media --help` for its commands.
 import { run } from '../scripts/cli/index.mjs'
 await run(process.argv.slice(2))

@@ -1,0 +1,16 @@
+---
+// The two things every page writes first in <head>, inline (references/stack-astro.md):
+//   1. core/gate.js, the first script: decides before the first frame how the page arrives.
+//   2. core/view-transition.html's opt-in, before any stylesheet: from a linked stylesheet Chrome ran 0 of 12
+//      cross-document transitions; inline, 12 of 12.
+// Place it right after <meta charset>. With a CSP, add csp.ts's hashes to astro.config and its cspFirst()
+// integration, which moves Astro's CSP <meta> above these tags (a <meta> policy covers only what follows it).
+import gateSource from '../../core/gate.js?raw';
+import vtSource from '../../core/view-transition.html?raw';
+import { gateCode, viewTransitionCSS } from '../inline.ts';
+
+const gate = gateCode(gateSource);
+const css = viewTransitionCSS(vtSource);
+---
+<script is:inline set:html={gate}></script>
+<style is:inline set:html={css}></style>

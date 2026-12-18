@@ -1,0 +1,30 @@
+---
+import MotionHead from '../motion/stacks/astro/MotionHead.astro';
+import '../motion/core/motion.css';
+import '../motion/elements/motion-reveal.css';
+
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-arrival-mode="leave-enter">
+  <head>
+    <meta charset="utf-8" />
+    <MotionHead />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <style>
+      body { margin: 0; font: 18px/1.5 system-ui, sans-serif; }
+      main { padding: 0 2rem; }
+      .tall { height: 150vh; }
+      .block { height: 40vh; background: #ddd; }
+    </style>
+  </head>
+  <body>
+    <header><a href="/" id="a">Page A</a> <a href="/two/" id="b">Page B</a></header>
+    <main><slot /></main>
+    <script>
+      import '../motion/elements/motion-reveal.js';
+    </script>
+  </body>
+</html>

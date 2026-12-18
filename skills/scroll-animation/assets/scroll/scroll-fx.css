@@ -1,0 +1,90 @@
+/*
+  scroll-fx.css: scroll-linked decoration in plain CSS, no JavaScript. Opt in with data-scroll-fx="…" (space-separated,
+  so effects compose on one element):
+    <img data-scroll-fx="parallax" alt="…">                   drifts across its pass through the viewport
+    <figure data-scroll-fx="fade-in scale-in">…</figure>       fades and grows in while it enters
+    <div data-scroll-fx="exit-fade">…</div>                    fades as it leaves at the top
+    <div data-scroll-fx="progress" aria-hidden="true"></div>   a reading-progress bar: place, size and colour it
+
+  Tune on the element (the properties don't inherit): --fx-parallax (60px; positive lags, reads as further away),
+  --fx-fade-from (0), --fx-scale-from (0.9), --fx-range-start / --fx-range-end (e.g. `entry 25%`, `cover 50%`).
+
+  Rules, measured in Chromium 153, WebKit 26.6 and Firefox 155 (references/scroll.md):
+  - The static style is the finished state. Every rule sits inside @supports and a reduced-motion guard: unguarded,
+    Firefox ran the keyframes on the document timeline and the effects played once at load, far below the fold.
+  - animation-timeline and animation-range come after the animation shorthand, which resets both.
+  - No ancestor may set overflow: hidden or overflow-x: hidden (it becomes the scroll container and the effect freezes
+    part-way); use overflow: clip.
+  - Only translate, scale and opacity: what Chromium and Safari 26.4+ run off the main thread. Never `transform` in
+    the same rule (Lightning CSS merges them and loses the resets).
+  - animation-composition: replace. On iOS 26 an additive parallax flicked at every change of scroll direction.
+  - The range's bottom edge is the small viewport (an end inset of 100% - 100svh): iOS measures view() against the
+    visible height, which the toolbar changes, and a fade skipped at every turn. The top edge is the header's bottom
+    edge through scroll-padding-top.
+  - Decoration only under Lenis: Safari reads the previous frame's scroll. Anything registered to moving content is
+    driven from the ticker.
+*/
+
+@property --fx-parallax { syntax: '*'; inherits: false; }
+@property --fx-fade-from { syntax: '*'; inherits: false; }
+@property --fx-scale-from { syntax: '*'; inherits: false; }
+@property --fx-range-start { syntax: '*'; inherits: false; }
+@property --fx-range-end { syntax: '*'; inherits: false; }
+
+@keyframes fx-parallax {
+  from { translate: 0 calc(var(--fx-parallax, 60px) * -1); }
+  to { translate: 0 var(--fx-parallax, 60px); }
+}
+@keyframes fx-fade-in { from { opacity: var(--fx-fade-from, 0); } }
+@keyframes fx-exit-fade { to { opacity: var(--fx-fade-from, 0); } }
+@keyframes fx-scale-in { from { scale: var(--fx-scale-from, 0.9); } }
+@keyframes fx-progress { from { scale: 0 1; } to { scale: 1 1; } }
+
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* One animation list, one slot per effect: a `none` slot attaches nothing, so effects compose. */
+    [data-scroll-fx] {
+      --_fx-parallax: none;
+      --_fx-fade-in: none;
+      --_fx-exit-fade: none;
+      --_fx-scale-in: none;
+    }
+    [data-scroll-fx~='parallax'] { --_fx-parallax: fx-parallax; }
+    [data-scroll-fx~='fade-in'] { --_fx-fade-in: fx-fade-in; }
+    [data-scroll-fx~='exit-fade'] { --_fx-exit-fade: fx-exit-fade; }
+    [data-scroll-fx~='scale-in'] { --_fx-scale-in: fx-scale-in; }
+    :is([data-scroll-fx~='parallax'], [data-scroll-fx~='fade-in'], [data-scroll-fx~='exit-fade'], [data-scroll-fx~='scale-in']) {
+      animation:
+        var(--_fx-parallax) linear both,
+        var(--_fx-fade-in) linear both,
+        var(--_fx-exit-fade) linear forwards,
+        var(--_fx-scale-in) linear both;
+      animation-composition: replace;
+      animation-timeline:
+        view(block auto max(0px, 100% - 100svh)), view(block auto max(0px, 100% - 100svh)),
+        view(block auto max(0px, 100% - 100svh)), view(block auto max(0px, 100% - 100svh));
+      animation-range-start:
+        var(--fx-range-start, cover 0%), var(--fx-range-start, entry 0%), var(--fx-range-start, exit-crossing 10%),
+        var(--fx-range-start, entry 0%);
+      animation-range-end:
+        var(--fx-range-end, cover 100%), var(--fx-range-end, entry 100%), var(--fx-range-end, exit-crossing 35%),
+        var(--fx-range-end, entry 100%);
+    }
+    /* No moving scroll anchor: Chromium restores back/forward against one, off by its drift (1500 → 1454). */
+    :is([data-scroll-fx~='parallax'], [data-scroll-fx~='scale-in']) { overflow-anchor: none; }
+  }
+}
+
+/* Reading progress: scale, never width (a layout property paints a frame late). Not drawn at rest. */
+[data-scroll-fx~='progress'] { scale: 0 1; transform-origin: 0 50%; }
+[data-scroll-fx~='progress']:dir(rtl) { transform-origin: 100% 50%; }
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-scroll-fx~='progress'] {
+      animation: fx-progress linear both;
+      animation-timeline: scroll(root block);
+      animation-range-start: var(--fx-range-start, normal);
+      animation-range-end: var(--fx-range-end, normal);
+    }
+  }
+}

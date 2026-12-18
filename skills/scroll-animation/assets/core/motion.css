@@ -1,0 +1,92 @@
+/*
+  motion.css: how a page arrives. One thing animates an arrival (references/arrival.md): the view transition, or the
+  page's entrances after it has finished, never both. The states come from core/gate.js on <html>: data-motion,
+  data-arrival, data-arrival-static, data-arrived.
+
+  Entrances: data-enter="rise | fade | scale | words" on content in the first screen, data-enter-order="0"–"5" for
+  the cascade. Held at their first keyframe from the very first frame (paused, so a view transition's snapshot shows
+  them hidden) and run once the page has arrived. Without JavaScript (no data-motion) or under reduced motion nothing
+  is hidden. data-enter="words" goes on a heading split at build time (core/split-words.js): word spans with real
+  spaces between them. Below the first screen, use elements/motion-reveal, not data-enter.
+
+  Tune with custom properties on :root (or any ancestor): --enter-duration, --enter-ease, --enter-step,
+  --enter-word-step, --enter-rise, --leave-duration.
+*/
+
+:root {
+  --enter-duration: 900ms;
+  --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --enter-step: 120ms;
+  --enter-word-step: 45ms;
+  --enter-rise: 1.5rem;
+  --leave-duration: 420ms;
+}
+
+/* The cascade: each order starts one step after the previous; words follow one word step apart. */
+[data-enter-order="1"] { --enter-delay: calc(var(--enter-step) * 1); }
+[data-enter-order="2"] { --enter-delay: calc(var(--enter-step) * 2); }
+[data-enter-order="3"] { --enter-delay: calc(var(--enter-step) * 3); }
+[data-enter-order="4"] { --enter-delay: calc(var(--enter-step) * 4); }
+[data-enter-order="5"] { --enter-delay: calc(var(--enter-step) * 5); }
+
+/* Words sit in their own boxes, where the browser cannot hyphenate: keep line breaks the same in every state. */
+.split { hyphens: manual; overflow-wrap: break-word; }
+.split > .word { max-inline-size: 100%; }
+.split > .word:nth-child(2) { --i: 1; }
+.split > .word:nth-child(3) { --i: 2; }
+.split > .word:nth-child(4) { --i: 3; }
+.split > .word:nth-child(5) { --i: 4; }
+.split > .word:nth-child(6) { --i: 5; }
+.split > .word:nth-child(7) { --i: 6; }
+.split > .word:nth-child(8) { --i: 7; }
+.split > .word:nth-child(9) { --i: 8; }
+.split > .word:nth-child(10) { --i: 9; }
+.split > .word:nth-child(11) { --i: 10; }
+.split > .word:nth-child(n + 12) { --i: 11; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] [data-enter] {
+    animation: var(--enter-duration) var(--enter-ease) var(--enter-delay, 0s) both paused enter-rise;
+  }
+  html[data-motion] [data-enter="fade"] { animation-name: enter-fade; }
+  html[data-motion] [data-enter="scale"] { animation-name: enter-scale; }
+  html[data-motion] [data-enter="words"] { animation: none; }
+  html[data-motion] [data-enter="words"] > .word {
+    display: inline-block;
+    animation: var(--enter-duration) var(--enter-ease) calc(var(--enter-delay, 0s) + var(--i, 0) * var(--enter-word-step)) both paused enter-word;
+  }
+  html[data-motion][data-arrived] :is([data-enter], [data-enter="words"] > .word) { animation-play-state: running; }
+  /* Back/forward, and links on this site in crossfade mode, show the page at rest. */
+  html[data-arrival-static] :is([data-enter], [data-enter] > .word) { animation: none; }
+}
+
+@keyframes enter-rise { from { opacity: 0; translate: 0 var(--enter-rise); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-scale { from { opacity: 0; scale: 0.96; } }
+@keyframes enter-word { from { opacity: 0; translate: 0 0.45em; } }
+
+/*
+  Page to page. The opt-in is inline in <head> (core/view-transition.html); these rules shape it. The new document
+  styles the whole transition, so both pages need them.
+  leave-enter: the old page fades out over the new one, which is already there with its entrances held; they start
+  when the transition has finished.
+  crossfade: the browser's cross-fade; the new page shows at rest (data-arrival-static).
+  curtain: the new page is uncovered by a wipe over the old one; its entrances start after the wipe.
+*/
+::view-transition-group(root) { animation-duration: var(--leave-duration); }
+html[data-arrival-mode="leave-enter"]::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: var(--leave-duration) cubic-bezier(0.33, 1, 0.68, 1) both page-leave;
+}
+html[data-arrival-mode="leave-enter"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-arrival-mode="curtain"]::view-transition-old(root) { animation: none; }
+html[data-arrival-mode="curtain"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 700ms cubic-bezier(0.65, 0, 0.35, 1) both page-wipe;
+}
+@keyframes page-leave { to { opacity: 0; } }
+@keyframes page-wipe { from { clip-path: inset(100% 0 0 0); } }

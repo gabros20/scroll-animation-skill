@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Video loop</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-video.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-video.js"></script>
+<style>motion-video { aspect-ratio: 16 / 9; width: 50vw; }</style>
+</head>
+<body>
+<main>
+  <motion-video id="hero">
+    <video muted playsinline loop preload="none" poster="/tests/.scratch/hero.jpg" data-src="/tests/.scratch/clip.webm"></video>
+    <button type="button" data-video-toggle aria-pressed="false">Pause</button>
+  </motion-video>
+  <div class="tall"></div>
+  <div class="tall"></div>
+  <motion-video id="below">
+    <video muted playsinline loop preload="none" poster="/tests/.scratch/hero.jpg" data-src="/tests/.scratch/clip.webm"></video>
+  </motion-video>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

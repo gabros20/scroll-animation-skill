@@ -1,139 +1,123 @@
 [
   {
-    "id": "scrub-stuck-on-frame-one",
-    "prompt": "I wired up ScrubVideo on a PinnedScene with our new hero clip, and it plays fine when I scrub the video player directly, but on the actual page the pinned scene just holds the first frame the whole way down and only jumps to the last frame right at the bottom. The pin geometry and --fluid units all look correct in devtools.",
-    "expected_output": "Diagnoses a non-all-intra (long-GOP) encode, not a scrub/pin bug \u2014 a scrubbed video needs to seek to an arbitrary frame every rAF, and a long-GOP clip can only seek cleanly to its I-frames, so every seek in between decodes from the nearest prior keyframe and reads as stuck-then-jump. Points at the all-intra re-encode (ffmpeg -g 1) and does not propose editing the scene's progress/pin math (PinnedScene, ScrubVideo).",
+    "id": "animates-twice-under-transition",
+    "prompt": "On our Astro site (separate pages, view transitions on), the hero heading fades up on refresh, but when I click between pages it seems to animate twice. The fade-up is a GSAP from() in a script tag that runs on DOMContentLoaded.",
+    "expected_output": "Diagnoses the overlap of the root view transition and the heading entrance, not two animations: the GSAP from() runs while the transition is still running. Moves the decision before the first frame (the inline gate, first in head) and the heading to a CSS data-enter (or awaits arrival() before the timeline), and checks the opt-in is inline. Proposes verify-motion --arrival --nav to prove it.",
     "assertions": [
       {
-        "text": "identifies a non-all-intra / long-GOP encode as the cause, not the pin or scroll math",
-        "check": "response mentions all-intra/keyframe/GOP as the cause"
+        "text": "names the transition and the entrance overlapping as the cause",
+        "check": "response says the entrance plays during/under the view transition"
       },
       {
-        "text": "gives the ffmpeg re-encode fix (-g 1 or equivalent all-intra flag)",
-        "check": "response contains an ffmpeg command with -g 1 or -x264-params keyint=1"
+        "text": "gates the entrance until the transition has finished",
+        "check": "response uses the gate / data-enter / arrival() rather than a delay or timeout"
       },
       {
-        "text": "does not propose editing the scene's scroll/progress math as the fix",
-        "check": "no code edit to PinnedScene's progress or ScrubVideo's rAF logic suggested as the fix"
+        "text": "does not propose a client router or a fixed delay as the fix",
+        "check": "no ClientRouter, Barba/Swup, or setTimeout delay suggested as the fix"
       },
       {
-        "text": "explains why an arbitrary-frame seek needs every frame to be a keyframe",
-        "check": "response explains seek-to-arbitrary-frame requires all-intra"
+        "text": "verifies in a browser",
+        "check": "response runs or proposes verify-motion --arrival/--nav or frame sampling"
       }
-    ],
-    "source": "evals/output/evals.json#1"
+    ]
   },
   {
-    "id": "brownfield-gsap-lenis-coexistence",
-    "prompt": "We have an existing marketing site on GSAP with ScrollTrigger timelines all over it, and Lenis for smooth scroll. I want to add one new scrub-video hero on a pinned scene and a scroll-well section without breaking any of the existing GSAP animations or the Lenis smooth scroll everywhere else.",
-    "expected_output": "Asks (or states the default) keep/adapt/replace for the existing GSAP timelines and Lenis rather than assuming a rip-and-replace; keeps Lenis on the rest of the site and either gives the scroll well's section a route that scrolls natively or leaves the well off, since Lenis and the well are both scroll-position writers and the well pulls only under native scrolling; keeps the new pinned scene's pin as CSS position: sticky and explicitly does not nest it inside a GSAP ScrollTrigger pin: true; calls ScrollTrigger.refresh() after the new section's layout is measured.",
+    "id": "pin-under-overflow-hidden",
+    "prompt": "Our motion-pin section pinned fine until we wrapped main in a div with overflow: hidden to stop horizontal scrolling on mobile. Now it scrolls away like normal content.",
+    "expected_output": "Identifies overflow: hidden on an ancestor making it the scroll container so sticky stops; replaces it with overflow: clip (or overflow-x: clip), and does not touch the pin's progress code.",
     "assertions": [
       {
-        "text": "surfaces the keep/adapt/replace choice for existing GSAP timelines and Lenis instead of silently replacing them",
-        "check": "response asks or states keep/adapt/replace for existing motion"
+        "text": "identifies the overflow: hidden ancestor as the cause",
+        "check": "response says overflow hidden creates a scroll container / breaks sticky"
       },
       {
-        "text": "keeps the scroll well away from Lenis: its section's route scrolls natively, or the well stays off, instead of running both on one route",
-        "check": "response makes the well's route native or leaves the well off under Lenis"
+        "text": "uses overflow: clip",
+        "check": "response replaces hidden with clip"
       },
       {
-        "text": "keeps the pinned scene's pin as CSS sticky, not a GSAP ScrollTrigger pin",
-        "check": "response does not wrap the pinned scene in pin: true"
-      },
-      {
-        "text": "mentions ScrollTrigger.refresh() after adding the new section",
-        "check": "response contains ScrollTrigger.refresh"
+        "text": "leaves the pin's JavaScript alone",
+        "check": "no change to motion-pin.js suggested as the fix"
       }
-    ],
-    "source": "evals/output/evals.json#2"
+    ]
   },
   {
-    "id": "header-ink-wrong-over-dark-band",
-    "prompt": "Our fixed header is supposed to switch to light text over dark sections and dark text over light sections as you scroll, but right now it stays dark the whole way down, even when it's sitting on top of our dark stats band.",
-    "expected_output": "Checks that every section (including the dark stats band) carries data-header-theme, diagnoses a missing or misspelled attribute on the offending section rather than a bug in the probe/hook itself, and explains the probe reads the section currently under the header (not the one in view), so a section with no attribute silently takes the header's default ink (data-header-ink-default).",
+    "id": "next-entrances-under-route-transition",
+    "prompt": "In our Next.js App Router site with React's ViewTransition in the layout, the new page's heading animates while the old page is still fading out, and on back it animates again.",
+    "expected_output": "Moves the ViewTransition to template.tsx (a layout persists), wraps routes in ArrivalScope so a link-entered route holds its data-enter entrances until the transition has finished (released in useEffect, which React runs after the transition), and shows back/forward at rest (data-static) because Next runs no transition on popstate. No experimental flag.",
     "assertions": [
       {
-        "text": "checks/asks whether the dark stats band carries data-header-theme=\"dark\"",
-        "check": "response checks for or mentions data-header-theme on the dark section"
+        "text": "puts the transition in template.tsx, not the layout",
+        "check": "response names template.tsx"
       },
       {
-        "text": "diagnoses a missing/misspelled attribute on the section, not a bug in useHeaderTheme/header-theme.ts itself",
-        "check": "response identifies a missing or wrong data-header-theme value as the cause"
+        "text": "holds the new route's entrances until the transition finishes",
+        "check": "response uses ArrivalScope / data-held or equivalent"
       },
       {
-        "text": "explains the probe reads whichever section is currently under the header, and a section with no attribute takes the header's default ink",
-        "check": "response explains the under-header probe / default-ink fallback"
+        "text": "shows back/forward at rest",
+        "check": "response handles traverse/popstate as static"
+      },
+      {
+        "text": "does not add experimental.viewTransition",
+        "check": "no next.config experimental flag suggested"
       }
-    ],
-    "source": "evals/output/evals.json#3"
+    ]
   },
   {
-    "id": "scaled-travel-on-fluid-layout",
-    "prompt": "Our site uses the fluid-design scale. I added a GSAP ScrollTrigger so the hero bottle slides 600px to the right as you scroll (x: 600, end: '+=1200'), and it looks right on my 1440 laptop but on the 27-inch iMac it only moves a bit and stops too early. The bottle also has an entrance animation and I centred it with lg:fluid-translate-x-[-50%]... What's wrong?",
-    "expected_output": "Explains that drawn travel must scale on a fluid layout (1.6x at 2560x1440); rewrites with scaledValue(600)/scaledEnd(1200) and invalidateOnRefresh, or the --scene-p CSS pattern; warns that GSAP folds CSS translate into its transform on elements it tweens, so the drift/any calc translate goes on a child or wrapper (a pure % centring survives); mentions audit-motion's fixed-travel-on-fluid rule.",
+    "id": "low-power-video-blocked",
+    "prompt": "On one tester's iPhone our background loop only ever shows the poster, even after scrolling up and down. Every other phone plays it.",
+    "expected_output": "Recognises Low Power Mode refusing autoplay even for muted inline video; the element must stay blocked until a tap (data-state=blocked) rather than retry on scroll; checks muted playsinline and 206 Range responses; offers the visible pause/play control.",
     "assertions": [
       {
-        "text": "identifies fixed px travel as the cause",
-        "check": "response says x: 600 / end '+=1200' do not scale"
+        "text": "names Low Power Mode refusing play()",
+        "check": "response mentions Low Power Mode"
       },
       {
-        "text": "uses scaledValue/scaledEnd or --scene-p",
-        "check": "response contains scaledValue or scaledEnd or --scene-p"
+        "text": "waits for a tap instead of retrying on scroll or a timer",
+        "check": "no retry loop or scroll-triggered retry proposed"
       },
       {
-        "text": "sets invalidateOnRefresh when using function values",
-        "check": "response contains invalidateOnRefresh"
-      },
-      {
-        "text": "warns about GSAP folding translate on the tweened element",
-        "check": "response mentions GSAP folding translate / putting the offset on a child or wrapper"
+        "text": "checks muted, playsinline and Range 206",
+        "check": "response mentions at least two of muted, playsinline, 206"
       }
-    ],
-    "source": "evals/output/evals.json#4"
+    ]
   },
   {
-    "id": "low-power-scrub-poster",
-    "prompt": "On one tester's iPhone our ScrubVideo hero only ever shows the poster, even after they tap the page. Every other phone scrubs fine, and the headless verify-motion run passes. They mentioned the battery icon is yellow.",
-    "expected_output": "Identifies Low Power Mode refusing the muted prime (iOS loads only metadata for a never-played video); explains that the controller retries the prime inside the reader's next activation (touchend, pointerup, click or a key, never touchstart) and counts refusals in debug().rejections, so a tap after mount should rescue it; checks the copied block is current (the retry is in media/video-controller.ts) rather than adding a timer retry; points to a device diagnostic page and notes headless runs cannot prove it.",
+    "id": "sequence-decode-stalls",
+    "prompt": "Our scroll-scrubbed image sequence (96 WebP frames) stalls for a moment when the section comes near, then is smooth. It decodes all frames with createImageBitmap when the section enters.",
+    "expected_output": "Identifies the decode burst as the stall (measured: 24 at once stalled Chromium's main thread 149 ms); decodes two at a time, resized to the canvas, in a worker after arrival, within a memory window; uses motion-sequence rather than rewriting it.",
     "assertions": [
       {
-        "text": "names Low Power Mode refusing the muted prime as the cause",
-        "check": "response mentions Low Power Mode and a refused play()/prime"
+        "text": "identifies the burst decode as the cause",
+        "check": "response says decoding many frames at once stalls the main thread"
       },
       {
-        "text": "relies on the activation retry, never a timer loop",
-        "check": "response names touchend/pointerup/click (not touchstart) and rejects retrying play() on a timer"
+        "text": "limits decodes in flight and uses a worker",
+        "check": "response proposes two-in-flight (or a small limit) and/or the decode worker"
       },
       {
-        "text": "reads the controller's counters to confirm",
-        "check": "response mentions debug().rejections or window.__scrub() with ?motion-debug"
-      },
-      {
-        "text": "states the headless pass proves nothing here",
-        "check": "response says a real device check is required"
+        "text": "uses the pack's motion-sequence",
+        "check": "response uses or points to motion-sequence / media sequence"
       }
     ]
   },
   {
     "id": "standalone-context-check",
     "prompt": "Add some nice scroll animations to my portfolio site.",
-    "expected_output": "Reads the repo (stack, existing motion, any ANIMATION.md) and any digital-product/LEDGER.md Context first; asks at most four questions in one round, each with a recommended answer \u2014 the story the scroll should tell, the assets on hand, how much motion (Reading by default), the weakest device \u2014 folding preflight's technical defaults into that same round, or proceeds on the defaults and opens with the assumptions that would change it most; records answers and assumptions in the LEDGER's Context block and ANIMATION.md.",
+    "expected_output": "Detects the stack and existing motion first, asks at most four owner-only questions with recommended answers (or proceeds on stated assumptions), and starts on the lowest rung: CSS entrances and reveals before pins or GSAP.",
     "assertions": [
       {
-        "text": "asks nothing the repo already answers",
-        "check": "response cites what it detected (framework, existing motion libraries) instead of asking for it"
+        "text": "detects before asking",
+        "check": "response inspects the repo/stack before questions"
       },
       {
-        "text": "one round of at most four questions, each with a recommended answer",
-        "check": "response asks four or fewer questions, each with a default, or states the assumptions it proceeded on"
+        "text": "asks at most four questions, each with a recommendation",
+        "check": "<=4 questions with defaults"
       },
       {
-        "text": "defaults to the Reading profile unless the brief asks for more",
-        "check": "response recommends Reading (or names why not) before any pinned scene or smooth scroll"
-      },
-      {
-        "text": "writes the answers down",
-        "check": "response records answers and assumptions in the LEDGER's Context block, each assumption with its basis and cost to reverse"
+        "text": "starts on the CSS rung",
+        "check": "first changes are data-enter / motion-reveal / scroll-fx, not GSAP"
       }
     ]
   }

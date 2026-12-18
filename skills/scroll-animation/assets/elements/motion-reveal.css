@@ -1,0 +1,23 @@
+/*
+  motion-reveal.css. Hidden only while data-pending, which the element sets after the page has arrived and only when
+  it is entirely below the viewport, so no one ever sees it hide. Without JavaScript or under reduced motion it is
+  never set, so no failsafe is needed.
+*/
+motion-reveal { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* overflow-anchor: none, so the browser never anchors scroll restoration to a box that is about to move. */
+  motion-reveal[data-pending] { opacity: 0; translate: 0 var(--enter-rise, 1.5rem); overflow-anchor: none; }
+  motion-reveal[data-reveal="fade"][data-pending] { translate: none; }
+  motion-reveal[data-reveal="scale"][data-pending] { translate: none; scale: 0.96; }
+  motion-reveal[data-revealed] {
+    transition:
+      opacity var(--enter-duration, 900ms) var(--enter-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      translate var(--enter-duration, 900ms) var(--enter-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      scale var(--enter-duration, 900ms) var(--enter-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+}
+
+@media print {
+  motion-reveal[data-pending] { opacity: 1; translate: none; scale: none; }
+}

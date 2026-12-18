@@ -1,0 +1,16 @@
+/* motion-sequence.css: the poster in flow, the canvas over it once a frame is drawn. clip-path: inset(1px) hides the
+   thin edge lines iOS draws on composited canvas edges (iPhone 13 mini, iOS 26.6.2: the only clean variant).
+   object-fit works on a canvas: the frames keep their aspect in any box. */
+motion-sequence { display: block; position: relative; overflow: clip; }
+motion-sequence > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+motion-sequence > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(1px);
+  opacity: 0;
+}
+motion-sequence[data-state="ready"] > canvas { opacity: 1; }
+@media print { motion-sequence > canvas { display: none; } }

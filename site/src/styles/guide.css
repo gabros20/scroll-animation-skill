@@ -1,201 +1,99 @@
 /*
- * styles/guide.css — `/guide/`, in cascade order: the animation base first (css/animation.css), each block's
- * stylesheet, then the site. css/scroll-effects.css runs the reading-progress bar and the parallax figure on CSS
- * timelines: native scrolling here, so they progress (in Chromium and Safari 26; Firefox shows the static state).
+ * styles/guide.css: `/guide/`, a reading page. Layout and colour only; the pack animates.
  */
-@import '../animation/css/animation.css';
-@import '../animation/css/reveal.css';
-@import '../animation/css/scroll-effects.css';
-@import '../animation/css/header-theme.css';
-@import '../animation/css/scrolly.css';
-@import '../animation/css/view-transitions.css';
-@import './site.css';
 
-/* The bar sits along the fixed header's bottom edge, in the header's ink. Unscaled, it isn't drawn. */
 .reading-progress {
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: currentColor;
+  background: var(--accent);
+}
+
+.guide {
+  padding: 10svh var(--gutter) 14svh;
 }
 
 .guide__head {
   display: grid;
-  gap: 22px;
-  padding: calc(var(--header-h) + 14svh) var(--gutter) 10svh;
+  gap: 24px;
+  max-width: 54rem;
 }
 
 .guide__title {
-  font-size: clamp(2.5rem, 6vw, 4.75rem);
-  max-width: 15ch;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  max-width: 14ch;
 }
 
 .guide__lede {
   max-width: var(--measure);
-  font-size: 1.25rem;
-}
-
-.guide__section,
-.guide__aside {
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-  padding: 8svh var(--gutter);
-}
-
-.guide__section > *,
-.guide__aside > * {
-  max-width: var(--measure);
-}
-
-.guide__section h2,
-.guide__aside h2 {
-  font-size: clamp(1.75rem, 3.5vw, 2.625rem);
-}
-
-.guide__aside {
-  padding: 16svh var(--gutter) 20svh;
-}
-
-/* ── The parallax figure: data-scroll-fx="parallax" drifts ±60 px across its pass ──────────────────
- * The frame clips with `clip`, never `hidden`: a hidden overflow becomes the art's scroll container and freezes its
- * view() timeline (spike S7c). The art overhangs the frame by the drift, so no edge ever shows. */
-.figure {
-  display: grid;
-  justify-items: center;
-  gap: 20px;
-  margin: 0;
-  padding: 12svh var(--gutter);
-}
-
-.figure__frame {
-  position: relative;
-  width: min(100%, 56rem);
-  aspect-ratio: 16 / 9;
-  border-radius: 20px;
-  background: #221f18;
-  overflow: clip;
-}
-
-.figure__art {
-  position: absolute;
-  inset: -60px 0;
-}
-
-.figure__ring {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  aspect-ratio: 1;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-}
-
-.figure__ring--1 {
-  height: 18%;
-}
-
-.figure__ring--2 {
-  height: 38%;
-  opacity: 0.8;
-}
-
-.figure__ring--3 {
-  height: 58%;
-  opacity: 0.6;
-}
-
-.figure__ring--4 {
-  height: 78%;
-  opacity: 0.4;
-}
-
-.figure__caption {
-  max-width: var(--measure);
-  font-size: 0.9375rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
   color: var(--muted);
 }
 
-/* ── The five clocks, one step at a time (scrolly-steps) ───────────────────────────────────────────
- * css/scrolly.css lays it out: stacked by default, the panel sticky beside the steps from 1024 px up. The panel is one
- * state; the active clock is coloured from the root's data-scrolly-active (instant, every mode), and GSAP slides the
- * marker to it (pages/clock-steps.ts) on desktop without reduced motion. The marker is a row tall and starts on row
- * 0 with no transform, so the timeline moves it in whole rows. */
-.clock-steps {
-  padding: 4svh var(--gutter) 8svh;
-  column-gap: clamp(24px, 5vw, 72px);
+.guide__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 48px 0 10svh;
+  padding-top: 20px;
+  border-top: 1.5px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-weight: 500;
 }
 
-.clock-steps__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.clock-step {
+.guide__body {
   display: grid;
-  gap: 10px;
+  gap: 12svh;
   max-width: var(--measure);
 }
 
-.clock-step + .clock-step {
-  margin-top: 6svh;
+.guide__body section {
+  display: grid;
+  gap: 32px;
 }
 
-.clock-steps__panel {
-  padding-block: 4svh;
+.guide__body h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
 }
 
-.clock-panel {
+.guide__body p + p {
+  margin-top: 1em;
+}
+
+.figure {
+  margin: 0;
+}
+
+/* clip, never hidden: an overflow: hidden ancestor becomes the scroll container and freezes the view timeline. */
+.figure__frame {
   position: relative;
-  align-self: center;
-  margin: 0;
-  border-radius: 20px;
-  background: #221f18;
-  color: #b8b0a0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: clip;
 }
 
-.clock-panel__list {
-  margin: 0;
-  padding: 0 0 1.25rem;
-  list-style: none;
-}
-
-.clock-panel__list li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  height: 4.5rem;
-  padding: 1.4rem 28px 0 44px;
-  font: 400 0.9375rem/1.4 var(--font-mono);
-}
-
-.clock-panel__list strong {
-  min-width: 6ch;
-  font: 600 1.375rem/1 var(--font-serif);
-  color: #f4f1ea;
-}
-
-.clock-panel__marker {
+.figure__shape {
   position: absolute;
-  top: 0;
-  left: 20px;
-  width: 4px;
-  height: 4.5rem;
-  padding-block: 1.25rem;
-  background: var(--accent) content-box;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0764b, var(--accent) 45%, #7a2d14 100%);
 }
 
-.clock-steps[data-scrolly-active='0'] [data-clock='0'],
-.clock-steps[data-scrolly-active='1'] [data-clock='1'],
-.clock-steps[data-scrolly-active='2'] [data-clock='2'],
-.clock-steps[data-scrolly-active='3'] [data-clock='3'],
-.clock-steps[data-scrolly-active='4'] [data-clock='4'] {
-  color: #f08a5d;
+.figure__label {
+  position: relative;
+  padding: 0.5em 0.9em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  font: 0.875rem/1.4 var(--font-mono);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .clock-panel__marker {
-    display: none;
-  }
+.figure figcaption {
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  color: var(--muted);
 }

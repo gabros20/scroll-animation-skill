@@ -1,0 +1,7 @@
+/* motion-video.css: the poster is the video's own poster attribute, so the box is right before any byte loads.
+   clip-path: inset(1px) hides the edge lines iOS draws on composited video. The toggle is yours to place and label;
+   when play() was refused (Low Power Mode) the element shows a tap affordance via data-state="blocked". */
+motion-video { display: block; position: relative; }
+motion-video > video { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inset(1px); }
+motion-video[data-state="blocked"] { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { motion-video [data-video-toggle] { display: none; } }

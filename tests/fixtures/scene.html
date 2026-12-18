@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Scenes</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-scene.css">
+<script type="module">
+  import { MotionScene } from '/skills/scroll-animation/assets/elements/motion-scene.js'
+  const main = () => import('/tests/fixtures/scenes/grad.js')
+  MotionScene.register('grad', { main })
+  MotionScene.register('grad-worker', { worker: () => new Worker('/tests/fixtures/scenes/grad.worker.js', { type: 'module' }), main })
+  MotionScene.register('fail-worker', { worker: () => new Worker('/tests/fixtures/scenes/fail.worker.js', { type: 'module' }), main })
+</script>
+<style>motion-scene { width: 50vw; --scene-ratio: 16 / 5; margin: 1rem 0; }</style>
+</head>
+<body>
+<main>
+  <motion-scene id="main" scene="grad"><img src="/tests/.scratch/hero.jpg" alt="Poster"></motion-scene>
+  <motion-scene id="off" scene="grad-worker"><img src="/tests/.scratch/hero.jpg" alt="Poster"></motion-scene>
+  <div class="tall"></div>
+  <motion-scene id="fallback" scene="fail-worker"><img src="/tests/.scratch/hero.jpg" alt="Poster"></motion-scene>
+  <motion-scene id="bad" scene="missing"><img src="/tests/.scratch/hero.jpg" alt="Poster"></motion-scene>
+  <motion-scene id="tap" scene="grad" load="interaction"><img src="/tests/.scratch/hero.jpg" alt="Poster"><button data-scene-start hidden>Play</button></motion-scene>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

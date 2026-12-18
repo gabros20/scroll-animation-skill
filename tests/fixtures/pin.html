@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Pin and rail</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-pin.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-pin.js"></script>
+<style>
+  [data-act] { display: grid; place-items: center; font-size: 3rem; }
+  [data-rail-track] { padding-inline: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pinned scenes</h1>
+  <div style="height: 60vh"></div>
+  <motion-pin id="acts" style="--runway: 3">
+    <div data-pin-stage>
+      <section data-act>One</section>
+      <section data-act>Two</section>
+      <section data-act>Three</section>
+    </div>
+  </motion-pin>
+  <div class="tall"></div>
+  <motion-pin id="rail" data-rail>
+    <div data-pin-stage>
+      <div data-rail-track tabindex="0">
+        <div class="panel">1</div><div class="panel">2</div><div class="panel">3</div><div class="panel">4</div><div class="panel">5</div>
+      </div>
+    </div>
+  </motion-pin>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

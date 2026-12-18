@@ -4,10 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig, type Plugin } from 'vite'
 
-import { animationHtml } from './plugins/animation-html.ts'
-import { renderBlocking } from './plugins/render-blocking.ts'
+import { motionHtml } from './plugins/motion-html.ts'
 
-const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 /**
  * `/guide` → 301 → `/guide/`, in dev and in `vite preview`, as a static host with directory indexes does. Without it
@@ -17,7 +16,7 @@ function trailingSlash(): Plugin {
   const redirect = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const [path, query] = (req.url ?? '/').split('?')
     const folder = path !== '/' && !path.endsWith('/') && !path.split('/').pop()!.includes('.')
-    if (folder && existsSync(page(`.${path}/index.html`))) {
+    if (folder && existsSync(here(`.${path}/index.html`))) {
       res.statusCode = 301
       res.setHeader('Location', `${path}/${query ? `?${query}` : ''}`)
       res.end()
@@ -33,47 +32,20 @@ function trailingSlash(): Plugin {
 }
 
 export default defineConfig({
-  // Two pages, two scroll authorities: / runs ScrollSmoother, /guide/ scrolls natively.
+  // Two real pages: the browser navigates between documents, and the cross-document view transition hands over.
   appType: 'mpa',
-  plugins: [animationHtml(), ...renderBlocking(), trailingSlash()],
-  css: {
-    postcss: {
-      // Comments only: the rest ships as written (see build.cssMinify).
-      plugins: [
-        {
-          postcssPlugin: 'strip-comments',
-          Once(root) {
-            root.walkComments((comment) => {
-              comment.remove()
-            })
-          },
-        },
-      ],
-    },
+  plugins: [motionHtml(), trailingSlash()],
+  resolve: {
+    // The skill's pack, imported where it ships rather than copied: the site runs what the skill installs.
+    alias: { '@motion': here('../skills/scroll-animation/assets') },
   },
+  server: { fs: { allow: [here('..')] } },
   build: {
-    // The blocks' CSS ships as written. Vite 8's default CSS minifier, Lightning CSS, rewrites it: for Vite's default
-    // targets it turns css/scroll-effects.css's :dir(rtl) into a :lang() list, and it folds `transform`, `translate`
-    // and `scale` in one block into a single transform (animation.css now resets `transform` alone for that reason).
-    cssMinify: false,
+    // Modern targets. For Vite's default targets Lightning CSS rewrites the pack's CSS as it minifies (:dir(rtl) into
+    // a :lang() list).
+    cssTarget: ['chrome120', 'edge120', 'safari17', 'firefox120'],
     rolldownOptions: {
-      // transitions.ts: both pages' render-blocking script (plugins/render-blocking.ts), an entry of its own.
-      input: { home: page('./index.html'), guide: page('./guide/index.html'), transitions: page('./src/pages/transitions.ts') },
-      output: {
-        codeSplitting: {
-          groups: [
-            { name: 'gsap', test: /[\\/]node_modules[\\/]gsap[\\/]/ },
-            // What the render-blocking transitions.ts imports, in a chunk of its own: the `animation` chunk imports
-            // GSAP, and a blocking script waits for everything it imports.
-            {
-              name: 'view-transitions',
-              test: /[\\/]src[\\/]animation[\\/](view-transitions|config|smooth[\\/]authority)\.ts$/,
-              priority: 1,
-            },
-            { name: 'animation', test: /[\\/]src[\\/]animation[\\/]/ },
-          ],
-        },
-      },
+      input: { home: here('./index.html'), guide: here('./guide/index.html') },
     },
   },
 })

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-hold="preload">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Preload gate</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<script type="module">
+  import { preloadGate } from '/skills/scroll-animation/assets/loading/preload.js'
+  preloadGate({ maxMs: 1500 })
+</script>
+</head>
+<body>
+<main>
+  <p data-probe="body">Shown from the first frame: only the entrances wait.</p>
+  <h1 data-enter="words" class="split" data-probe="h1"><span class="word">Waits</span> <span class="word">for</span> <span class="word">the</span> <span class="word">image</span></h1>
+  <img data-preload src="/slow/700/tests/.scratch/hero.jpg" width="2400" height="1350" alt="" style="width: 40vw; height: auto">
+</main>
+</body>
+</html>

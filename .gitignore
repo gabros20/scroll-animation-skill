@@ -5,10 +5,8 @@ dist/
 test-results/
 playwright-report/
 tests/.scratch/
-tests/smoke-gsap/public/
 .orchestrate/
 .research/
 __pycache__/
 *.pyc
-tests/fixtures/loop-video/public/
-tests/fixtures/sequence/public/
+site/checks/out/

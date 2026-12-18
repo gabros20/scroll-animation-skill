@@ -1,33 +1,21 @@
 /*
- * styles/home.css — `/`, in cascade order: the animation base first (css/animation.css), each block's stylesheet,
- * then the site. No css/scroll-effects.css: CSS scroll and view timelines never progress under ScrollSmoother.
+ * styles/home.css: `/`. The pack's CSS comes first (src/pages/home.ts); this file only lays out and colours. It never
+ * sets opacity, translate or scale on anything the pack animates.
  */
-@import '../animation/css/animation.css';
-@import '../animation/css/reveal.css';
-@import '../animation/css/split.css';
-@import '../animation/css/scene.css';
-@import '../animation/css/rail.css';
-@import '../animation/css/header-theme.css';
-@import '../animation/css/view-transitions.css';
-@import './site.css';
 
-[data-header-theme='light'] {
-  --accent-ink: #b4411b;
-}
-
-[data-header-theme='dark'] {
-  --accent-ink: #f08a5d;
+section {
+  padding: 18svh var(--gutter);
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────────────────────────────────────
- * The headline is the LCP element: split into words when the site is built (plugins/animation-html.ts), animated by
- * css/split.css from the first frame. The orbs are decoration for ScrollSmoother's data-speed and data-lag. */
+ * The headline is split into words at build time (plugins/motion-html.ts) and enters word by word once the page has
+ * arrived. The orbs drift on CSS view timelines (data-scroll-fx="parallax"). */
 .hero {
   position: relative;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--header-h));
   display: grid;
   align-items: end;
-  padding: calc(var(--header-h) + 6svh) var(--gutter) 10svh;
+  padding-block: 8svh 10svh;
   overflow: clip;
 }
 
@@ -39,8 +27,8 @@
 }
 
 .hero__title {
-  font-size: clamp(2.75rem, 7vw, 6rem);
-  max-width: 16ch;
+  font-size: clamp(2.75rem, 8vw, 6.5rem);
+  max-width: 12ch;
 }
 
 .hero__lede {
@@ -61,229 +49,226 @@
 }
 
 .orb--large {
-  top: 12%;
-  right: -8vw;
-  width: min(46vw, 640px);
+  top: 6%;
+  right: -10vw;
+  width: min(50vw, 680px);
   aspect-ratio: 1;
   background: radial-gradient(circle at 35% 35%, #e0764b, var(--accent) 45%, #7a2d14 100%);
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .orb--small {
-  top: 18%;
-  left: 52%;
+  top: 14%;
+  left: 48%;
   width: min(12vw, 150px);
   aspect-ratio: 1;
   background: radial-gradient(circle at 35% 35%, #f5e9d7, #b8ab93);
 }
 
-.orb--ring {
-  bottom: 14%;
-  right: 30%;
-  width: min(22vw, 300px);
-  aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--paper) 40%, transparent);
-}
-
-/* ── Section intros ────────────────────────────────────────────────────────────────────────────── */
-.intro,
-.closing {
+/* ── Intro ─────────────────────────────────────────────────────────────────────────────────────── */
+.intro {
   display: grid;
-  gap: 24px;
-  padding: 20svh var(--gutter) 12svh;
+  gap: 32px;
 }
 
-.closing {
-  padding-bottom: 24svh;
-  justify-items: start;
+.intro .eyebrow,
+.measured .eyebrow,
+.pack .eyebrow,
+.ladder .eyebrow,
+.routes .eyebrow {
+  margin-bottom: 16px;
 }
 
 .intro__text {
   max-width: var(--measure);
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
+  color: var(--muted);
 }
 
-/* ── The five clocks: a scene ScrollTrigger pins (pages/clocks.ts) ─────────────────────────────────
- * The acts ride over the pin with no background (css/scene.css pulls them back over it); the dial sits in the pin's
- * right column, so the copy never covers it. Its resting state is the timeline's last frame: every clock lit, every
- * meter full. */
-.clocks__pin {
+/* ── The ladder: a pinned scene with three acts ─────────────────────────────────────────────────────
+ * motion-pin (elements/motion-pin.css) pins the stage with CSS sticky and writes --p (0–1) on it; the acts stack and
+ * only the active one shows. The section has no padding of its own: the stage is the viewport. */
+.ladder,
+.routes {
+  padding: 0;
+}
+
+.ladder__stage {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  padding: var(--header-h) var(--gutter) 0;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 6svh;
+  padding: calc(var(--header-h) + 6svh) var(--gutter) 10svh;
 }
 
-.dial {
-  grid-column: 2;
-  justify-self: center;
-  display: grid;
-  gap: 22px;
-  width: min(100%, 26rem);
+.ladder__meter {
+  height: 3px;
+  margin-top: 28px;
+  max-width: 28rem;
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.dial__row {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  align-items: center;
-  gap: 16px;
-}
-
-.dial__name {
-  font: 600 0.9375rem/1 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.dial__meter {
-  display: block;
-  height: 12px;
-  border-radius: 6px;
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  overflow: clip;
-}
-
-[data-clock-fill] {
+.ladder__meter > span {
   display: block;
   height: 100%;
   background: var(--accent);
   transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
 }
 
 .act {
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: 16px;
-  min-height: 100svh;
-  max-width: 46rem;
-  padding: var(--header-h) var(--gutter);
+  max-width: 40rem;
+  font-size: 1.125rem;
+}
+
+/* The pack stacks acts with position: absolute; here they share one grid cell under the heading instead, so the
+   stage sizes itself and no act is offset by a guessed height. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] .ladder motion-pin > .ladder__stage > [data-act] {
+    position: relative;
+    inset: auto;
+    grid-area: 2 / 1;
+  }
+}
+
+.act__n {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .act {
+    grid-template-columns: minmax(0, 40rem) 1fr;
+    max-width: none;
+  }
+
+  .act > :not(.act__n) {
+    grid-column: 1;
+  }
+
+  .act__n {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    justify-self: end;
+    align-self: center;
+    font: 600 clamp(10rem, 22vw, 20rem) / 0.8 var(--font-serif);
+    color: color-mix(in srgb, var(--accent) 70%, transparent);
+  }
 }
 
 .act__count {
+  font: 600 0.8125rem/1.4 var(--font-mono);
+  color: var(--accent-ink);
+}
+
+.act__title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.act p {
+  color: var(--muted);
+}
+
+/* ── Routes: a horizontal rail ─────────────────────────────────────────────────────────────────────
+ * motion-pin[data-rail] sets its own height to the track's travel and moves the track sideways, on a CSS scroll
+ * timeline where one runs. Gutters are the track's padding, never the stage's. */
+.routes__stage {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 5svh;
+  padding-block: calc(var(--header-h) + 6svh) 8svh;
+}
+
+.routes__head {
+  padding-inline: var(--gutter);
+}
+
+.routes__track {
+  gap: 24px;
+  padding-inline: var(--gutter);
+  height: auto;
+}
+
+.route {
+  align-self: start;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: min(80vw, 30rem);
+  padding: 32px;
+  border: 1.5px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.route__name {
   font: 600 0.8125rem/1.4 var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-ink);
 }
 
-.act__title {
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+.route__job {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
 }
 
-.act p:last-child {
-  max-width: 30rem;
-  font-size: 1.1875rem;
+.route p:last-child {
+  color: var(--muted);
 }
 
-@media (max-width: 47.99rem) {
-  .clocks__pin {
-    grid-template-columns: 1fr;
-    align-items: end;
-    padding-bottom: 8svh;
-  }
-  .dial {
-    grid-column: 1;
-    width: 100%;
-    gap: 14px;
-  }
-  .act {
-    align-content: start;
-    padding-top: calc(var(--header-h) + 6svh);
-  }
-}
-
-/* ── The engine map: a horizontal rail (gsap/horizontal-rail.ts) ───────────────────────────────────
- * Gutters are the track's padding, never the pin's: the rail measures the track through the pin's padding box. */
-.engines__track {
-  align-items: center;
-  gap: 24px;
-  padding-inline: var(--gutter);
-  scroll-padding-inline: var(--gutter);
-}
-
-.engine {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: min(80vw, 30rem);
-  min-height: min(64svh, 30rem);
-  padding: 32px;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: 20px;
-}
-
-.engine__name {
-  font: 700 0.9375rem/1 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-}
-
-.engine__job {
-  font-size: clamp(1.625rem, 3vw, 2.25rem);
-}
-
-.engine a {
-  margin-top: auto;
-}
-
-/* ── Stats: count-up.ts counts each from the final value in the HTML ──────────────────────────── */
-.stats {
-  padding: 16svh var(--gutter);
-}
-
-.stats__list {
+/* ── Measured ─────────────────────────────────────────────────────────────────────────────────── */
+.facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 40px 32px;
-  margin: 0;
+  margin: 56px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.stat {
+.fact {
   display: grid;
-  align-content: start;
   gap: 10px;
+  padding-top: 20px;
+  border-top: 1.5px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
-.stat__value {
-  font: 600 clamp(3rem, 7vw, 5rem) / 1 var(--font-serif);
-  font-variant-numeric: tabular-nums;
+.fact__value {
+  font: 600 clamp(2rem, 4vw, 3rem) / 1 var(--font-serif);
+  color: var(--accent-ink);
 }
 
-.stat__label {
-  max-width: 17rem;
+.fact__label {
+  color: var(--muted);
 }
 
-/* ── The blocks on this page ───────────────────────────────────────────────────────────────────── */
-.blocks {
+/* ── The pack ─────────────────────────────────────────────────────────────────────────────────── */
+.pack__grid {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
   gap: 32px;
-  padding: 18svh var(--gutter) 16svh;
+  margin-top: 56px;
 }
 
-.blocks__lede {
-  max-width: var(--measure);
+.pack__item {
+  display: grid;
+  gap: 8px;
+}
+
+.pack__item h3 {
   font-size: 1.25rem;
 }
 
-.blocks__list {
+.pack__item p {
+  color: var(--muted);
+}
+
+/* ── Closing ──────────────────────────────────────────────────────────────────────────────────── */
+.closing motion-reveal {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: 0 40px;
-  margin: 32px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.blocks__list li {
-  padding: 14px 0;
-  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-}
-
-.blocks__list code {
-  display: block;
-  font-weight: 700;
-  color: var(--accent-ink);
+  gap: 28px;
+  max-width: 48rem;
 }

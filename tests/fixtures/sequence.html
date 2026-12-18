@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Frame sequence</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-pin.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-sequence.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-pin.js"></script>
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-sequence.js"></script>
+<style>motion-sequence { height: 100%; }</style>
+</head>
+<body>
+<main>
+  <h1>Sequence</h1>
+  <div style="height: 40vh"></div>
+  <motion-pin id="pin" style="--runway: 4">
+    <div data-pin-stage>
+      <motion-sequence data-manifest="/tests/.scratch/seq/manifest.json">
+        <img src="/tests/.scratch/seq/0001.webp" alt="A test pattern" width="1280" height="720">
+      </motion-sequence>
+    </div>
+  </motion-pin>
+  <div class="tall"></div>
+</main>
+<script>
+  // ?seq=<dir> swaps in another frame set under tests/.scratch (the measurement uses seq-large).
+  const set = new URLSearchParams(location.search).get('seq')
+  if (set) {
+    document.querySelector('motion-sequence').dataset.manifest = `/tests/.scratch/${set}/manifest.json`
+    document.querySelector('motion-sequence img').src = `/tests/.scratch/${set}/0001.webp`
+  }
+</script>
+</body>
+</html>

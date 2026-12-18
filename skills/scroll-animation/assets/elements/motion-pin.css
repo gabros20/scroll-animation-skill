@@ -1,0 +1,85 @@
+/*
+  motion-pin.css: the pinned scene's geometry. The pin is layout (CSS sticky), so it holds even before or without
+  JavaScript; the scene only becomes a scene (runway, stacked acts, a moving rail) under html[data-motion].
+
+  lvh, not svh or dvh: a scene is read while scrolling, when iOS collapses its toolbars and the visible area grows to
+  lvh. An svh stage falls short and the page shows along the bottom; dvh resizes on every toolbar animation. The
+  content layer's negative margin uses the same unit, or the range is measured one toolbar height wrong.
+*/
+motion-pin { display: block; position: relative; }
+
+motion-pin > [data-pin-stage] {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A runway of --runway viewports, unless copy in [data-pin-content] scrolls over the stage and sets the length. */
+  html[data-motion] motion-pin:not(:has(> [data-pin-content])) { height: calc(var(--runway, 3) * 100lvh); }
+  html[data-motion] motion-pin > [data-pin-content] { position: relative; margin-top: -100lvh; }
+  /* Acts stack inside the stage; only the active one shows. Hidden by opacity, never display, so it is right from the
+     first paint and after a reload. Copy swaps out fast and in late, so two texts never cross-fade. */
+  html[data-motion] motion-pin > [data-pin-stage] > [data-act] {
+    position: absolute;
+    inset: 0;
+    transition: opacity 300ms ease-out;
+  }
+  html[data-motion] motion-pin > [data-pin-stage] > [data-act]:not([inert]) { transition: opacity 400ms ease-out 300ms; }
+  html[data-motion] motion-pin > [data-pin-stage] > [data-act][inert] { opacity: 0; }
+}
+
+/* Without motion (no JavaScript, reduced motion, print) the scene is a section: the stage in flow, acts one after
+   another. */
+html:not([data-motion]) motion-pin > [data-pin-stage] {
+  height: auto;
+  min-height: 100svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  motion-pin > [data-pin-stage] { position: relative; height: auto; min-height: 100svh; }
+  motion-pin > [data-pin-content] { margin-top: 0; }
+}
+@media print {
+  motion-pin { height: auto !important; }
+  motion-pin > [data-pin-stage] { position: static; height: auto; }
+  motion-pin > [data-pin-stage] > [data-act] { position: static; opacity: 1; }
+}
+
+/* Rail: a track of panels the stage moves sideways. Gutters are the track's padding, never the stage's. */
+motion-pin [data-rail-track] { display: flex; height: 100%; }
+motion-pin [data-rail-track] > * { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  motion-pin[data-state="active"] [data-rail-track] { will-change: transform; }
+}
+@keyframes rail-slide {
+  from { translate: 0 0; }
+  to { translate: var(--rail-x, 0px) 0; }
+}
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html[data-motion]:not([data-scroll-authority='lenis']) motion-pin [data-rail-track][data-rail-timeline] {
+      animation: rail-slide linear both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--rail-from) var(--rail-to);
+    }
+  }
+}
+/* No motion: a native horizontal scroller that snaps panel by panel; focusable, since Safari never focuses a scroller
+   by itself (add tabindex="0" to the track). overscroll-behavior stops a swipe past the end turning into "back". */
+html:not([data-motion]) motion-pin[data-rail] [data-rail-track] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+html:not([data-motion]) motion-pin[data-rail] [data-rail-track] > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  motion-pin[data-rail] [data-rail-track] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    translate: none !important;
+  }
+  motion-pin[data-rail] [data-rail-track] > * { scroll-snap-align: start; }
+}

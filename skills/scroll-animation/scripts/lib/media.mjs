@@ -110,7 +110,7 @@ function ffprobeFormat(path) {
   return JSON.parse(ffprobe(['-print_format', 'json', '-show_format', '-show_streams', path]))
 }
 
-/** Per-frame key flags in presentation order (references/video.md §13: the probe behind `media probe`): total frame
+/** Per-frame key flags in presentation order (the probe behind `media probe`): total frame
  * count, the keyframe indices, and the max span in frames between consecutive keyframes (an all-intra file spans 1;
  * a normal GOP-N file spans ~N). A keyframe is a random-access point (`key_frame`), which a browser can seek to; an
  * I-picture that isn't one only counts when the build reports no key flag at all. */
@@ -241,9 +241,9 @@ export function extractPoster(input, out, { at = 0, width } = {}) {
   return dest
 }
 
-/** All-intra H.264 for scrubbing (references/video.md §13's recipe, verbatim: -preset slow, the
- * four x264-params bundled together), plus an optional --mobile width variant and a poster pulled
- * from the encoded output (§9: never from the source master). */
+/** All-intra H.264 for scrubbing a <video> by currentTime (references/media.md, "Scrubbed video"): every frame a
+ * keyframe, so any seek decodes one frame. Plus an optional --mobile width variant and a poster pulled from the
+ * encoded output, never from the source master. */
 export function encodeScrub(input, { out, width, crf = 23, fps, mobile, posterAt = 0 } = {}) {
   const primary = out ?? defaultOut(input, 'scrub')
   const encode = (dest, w) => {
@@ -259,52 +259,21 @@ export function encodeScrub(input, { out, width, crf = 23, fps, mobile, posterAt
   return result
 }
 
-/** A request the input can't satisfy, such as a frame it doesn't have. The CLI reports it as a usage error (exit 2). */
-export class MediaRangeError extends RangeError {}
-
 /** Frames an encode will hold: the source's own count, or duration × fps when `fps` resamples it. */
 function encodedFrames(probed, fps) {
   if (fps && Math.abs(fps - probed.fps) > 1e-3) return Math.max(1, Math.round(probed.duration * fps))
   return probed.frames > 0 ? probed.frames : Math.max(1, Math.round(probed.duration * probed.fps))
 }
 
-/** An fps for LoopVideo's `fps` prop: exact for whole rates, six decimals otherwise (30000/1001 → 29.97003, a
- * seam-time error in the nanoseconds). */
-export function formatFps(fps) {
-  return Number.isInteger(fps) ? String(fps) : String(Number(fps.toFixed(6)))
-}
-
-/** A one-GOP, faststart, silent loop encode, plus a poster from the encoded output. `loopFrom` is for an
- * intro-then-seam loop (LoopVideo `loopFromFrame`): it forces a second keyframe at that frame, so each re-entry
- * decodes from the seam itself instead of from frame 0 (references/video.md §10), and appends one spare frame, a
- * clone of the last. It throws a MediaRangeError outside 1..frames−1 and verifies both keyframes on the encoded
- * file. */
-export function encodeLoop(input, { out, width, fps, crf = 23, posterAt = 0, loopFrom } = {}) {
+/** A one-GOP, faststart, silent loop encode, plus a poster from the encoded output (references/media.md, "Loop"):
+ * qcomp=1 so byte-identical frames at the seam quantize alike (no pop at the wrap), and one GOP per loop so the
+ * loop point is the keyframe. For <motion-video>, which loops natively. */
+export function encodeLoop(input, { out, width, fps, crf = 23, posterAt = 0 } = {}) {
   const primary = out ?? defaultOut(input, 'loop')
-  const probed = probeVideo(input)
-  const frames = encodedFrames(probed, fps)
-  if (loopFrom !== undefined && !(Number.isInteger(loopFrom) && loopFrom >= 1 && loopFrom <= frames - 1)) {
-    throw new MediaRangeError(`frame ${loopFrom} is outside 1..${frames - 1} (${basename(input)} encodes to ${frames} frames at ${formatFps(fps || probed.fps)} fps)`)
-  }
+  const frames = encodedFrames(probeVideo(input), fps)
   ensureDirFor(primary)
-  // LoopVideo wraps up to a frame early to beat WebKit's end-of-media race, so an intro-then-seam file ends on a
-  // spare clone of its last frame: the early wrap only ever skips the clone, never content. Last in the chain, after
-  // any fps/scale. A native `loop` plays every frame, so a plain loop gets no spare (it would show as a stutter).
-  const spare = loopFrom ? ['tpad=stop_mode=clone:stop=1'] : []
-  const filters = [...videoFilters({ width, fps }), ...spare]
-  // references/video.md §13: qcomp=1 so byte-identical frames at the seam quantize alike (no pop at the wrap), and
-  // one GOP per loop so the loop point is the keyframe. §10: the seam keyframe is forced by frame number (`n`, after
-  // any --fps), not by timestamp, so it can't round onto a neighbouring frame.
-  const seamKey = loopFrom ? ['-force_key_frames', `expr:eq(n,0)+eq(n,${loopFrom})`] : []
-  ffmpeg(['-i', input, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', String(crf), '-g', String(frames + spare.length), ...seamKey, '-x264-params', 'qcomp=1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', '-vf', filters.join(','), primary])
-  const poster = extractPoster(primary, posterFor(primary), { at: posterAt })
-  if (!loopFrom) return { primary, poster }
-  const encoded = probeVideo(primary)
-  if (!encoded.keyframeIndices.includes(0) || !encoded.keyframeIndices.includes(loopFrom)) {
-    throw new Error(`${primary}: expected keyframes at frames 0 and ${loopFrom}, found ${encoded.keyframeIndices.join(', ') || 'none'}`)
-  }
-  // `frames` is the file's count, spare included; `contentFrames` excludes it.
-  return { primary, poster, loopFrom, fps: encoded.fps, frames: encoded.frames, contentFrames: encoded.frames - 1, keyframeIndices: encoded.keyframeIndices }
+  ffmpeg(['-i', input, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', String(crf), '-g', String(frames), '-x264-params', 'qcomp=1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', '-vf', videoFilters({ width, fps }).join(','), primary])
+  return { primary, poster: extractPoster(primary, posterFor(primary), { at: posterAt }) }
 }
 
 function evenHeight(srcW, srcH, width) {

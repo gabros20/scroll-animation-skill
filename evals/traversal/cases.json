@@ -1,314 +1,190 @@
 [
   {
     "id": "new-entrances",
-    "prompt": "Add entrance animations to the landing page sections (React + Motion, no existing motion).",
+    "prompt": "Add entrance animations to the landing page sections of our Astro site (no existing motion).",
     "expected_references": [
-      "references/preflight.md",
-      "references/entrances.md"
+      "references/entrances.md",
+      "references/stack-astro.md"
     ],
     "forbidden_references": [
-      "references/brownfield-coexistence.md",
-      "references/video.md"
+      "references/media.md",
+      "references/scenes.md"
     ]
   },
   {
-    "id": "scrub-scene",
-    "prompt": "Build a pinned section that scrubs a product video with scroll.",
+    "id": "animates-twice-astro",
+    "prompt": "The hero heading on our Astro site animates twice when navigating between pages, but once on refresh.",
     "expected_references": [
-      "references/preflight.md",
+      "references/arrival.md",
+      "references/verification.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/scenes.md"
+    ]
+  },
+  {
+    "id": "next-route-transitions",
+    "prompt": "Add page transitions between the journal index and each article in our Next.js App Router site, without the article heading animating under the transition.",
+    "expected_references": [
+      "references/stack-next.md",
+      "references/arrival.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/stack-astro.md"
+    ]
+  },
+  {
+    "id": "single-html-prototype",
+    "prompt": "Make a one-file HTML prototype of the campaign page with a word-by-word headline and a pinned product section.",
+    "expected_references": [
+      "references/stack-html.md",
+      "references/entrances.md",
+      "references/scroll.md"
+    ],
+    "forbidden_references": [
+      "references/stack-next.md",
+      "references/stack-astro.md"
+    ]
+  },
+  {
+    "id": "pin-stops-pinning",
+    "prompt": "Our pinned section stops sticking halfway on the case study page; it worked before we wrapped the page in a container.",
+    "expected_references": [
+      "references/scroll.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/loading.md"
+    ]
+  },
+  {
+    "id": "horizontal-rail",
+    "prompt": "Make the project list a horizontal rail that moves sideways as the reader scrolls down.",
+    "expected_references": [
+      "references/scroll.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/stack-next.md"
+    ]
+  },
+  {
+    "id": "scroll-parallax-css",
+    "prompt": "Add subtle parallax to the case-study images and a reading-progress bar, in plain CSS if possible.",
+    "expected_references": [
+      "references/scroll.md"
+    ],
+    "forbidden_references": [
+      "references/gsap.md",
+      "references/scenes.md"
+    ]
+  },
+  {
+    "id": "lenis-on-gsap",
+    "prompt": "Add smooth inertial scrolling to our GSAP landing page without breaking the ScrollTrigger pins.",
+    "expected_references": [
+      "references/scroll.md",
+      "references/gsap.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/scenes.md"
+    ]
+  },
+  {
+    "id": "gsap-css-collide",
+    "prompt": "Our GSAP timeline on the hero cards stutters and lags; the cards also have a CSS hover transition and a fade-in class.",
+    "expected_references": [
+      "references/gsap.md"
+    ],
+    "forbidden_references": [
+      "references/media.md",
+      "references/scenes.md"
+    ]
+  },
+  {
+    "id": "scrim-loader",
+    "prompt": "Add a logo scrim that covers the first screen until the fonts and hero image are ready, then the headline rises in.",
+    "expected_references": [
+      "references/loading.md",
+      "references/arrival.md"
+    ],
+    "forbidden_references": [
       "references/scenes.md",
-      "references/video.md"
-    ],
-    "forbidden_references": [
-      "references/layered-visuals.md"
+      "references/stack-next.md"
     ]
   },
   {
-    "id": "header-ink",
-    "prompt": "The fixed header's text colour should follow the dark and light sections underneath.",
+    "id": "sequence-scrub",
+    "prompt": "Scrub a 120-frame product turn as the reader scrolls through a pinned section.",
     "expected_references": [
-      "references/layered-visuals.md"
+      "references/media.md",
+      "references/scroll.md"
     ],
     "forbidden_references": [
-      "references/video.md",
+      "references/stack-next.md",
+      "references/gsap.md"
+    ]
+  },
+  {
+    "id": "decode-jank",
+    "prompt": "Our image sequence janks on fast scrolls on phones; move the decoding off the main thread.",
+    "expected_references": [
+      "references/media.md",
+      "references/loading.md"
+    ],
+    "forbidden_references": [
+      "references/arrival.md",
+      "references/stack-astro.md"
+    ]
+  },
+  {
+    "id": "loop-video-iphone",
+    "prompt": "The background loop video never plays on one tester's iPhone and shows only the poster.",
+    "expected_references": [
+      "references/media.md",
+      "references/performance.md"
+    ],
+    "forbidden_references": [
+      "references/gsap.md",
       "references/scenes.md"
     ]
   },
   {
-    "id": "existing-gsap-lenis",
-    "prompt": "The site already has GSAP ScrollTrigger and Lenis; add a pinned scene next to them.",
+    "id": "webgl-backdrop-worker",
+    "prompt": "Add a shader backdrop behind the hero that doesn't block the main thread while it starts.",
     "expected_references": [
-      "references/scroll-authority.md",
-      "references/brownfield-coexistence.md",
-      "references/scenes.md"
+      "references/scenes.md",
+      "references/loading.md"
     ],
     "forbidden_references": [
-      "references/layered-visuals.md"
-    ]
-  },
-  {
-    "id": "iphone-video-freeze",
-    "prompt": "The scrubbed video freezes on iPhone after the toolbar collapses.",
-    "expected_references": [
-      "references/ios-safari-motion.md",
-      "references/video.md"
-    ],
-    "forbidden_references": [
-      "references/layered-visuals.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "add-smooth-scroll",
-    "prompt": "Add Lenis smooth scrolling to the home page only; the blog stays as it is. The site uses GSAP.",
-    "expected_references": [
-      "references/scroll-authority.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/layered-visuals.md"
+      "references/media.md",
+      "references/stack-next.md"
     ]
   },
   {
     "id": "reduced-motion-review",
-    "prompt": "Review our scroll scenes for reduced motion and keyboard access before launch.",
+    "prompt": "Check that our animated site works with reduced motion and without JavaScript.",
     "expected_references": [
-      "references/accessibility.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "debug-stale-scrub",
-    "prompt": "After I restarted the dev server the scrubbed video holds its first frame and then snaps to the end.",
-    "expected_references": [
+      "references/accessibility.md",
       "references/verification.md"
     ],
     "forbidden_references": [
-      "references/preflight.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "image-sequence",
-    "prompt": "Apple-style image sequence: the product turns frame by frame as the reader scrolls through a pinned hero.",
-    "expected_references": [
-      "references/scenes.md",
-      "references/sequences.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/layered-visuals.md"
-    ]
-  },
-  {
-    "id": "split-hero",
-    "prompt": "Make the hero headline rise in word by word on page load without hurting LCP (Next.js App Router).",
-    "expected_references": [
-      "references/text.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "count-up-stats",
-    "prompt": "The stats row should count up to its numbers when it scrolls into view.",
-    "expected_references": [
-      "references/entrances.md"
-    ],
-    "forbidden_references": [
-      "references/scenes.md",
-      "references/video.md"
-    ]
-  },
-  {
-    "id": "motion-under-lenis",
-    "prompt": "Our Motion useScroll parallax lags a frame behind Lenis, and a scroll-linked fade comes back after the section has passed.",
-    "expected_references": [
-      "references/motion.md",
-      "references/scroll-authority.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/sequences.md"
-    ]
-  },
-  {
-    "id": "generic-motion-review",
-    "prompt": "The landing page's animations feel generic and busy. Review the choreography and timing.",
-    "expected_references": [
-      "references/craft.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/ios-safari-motion.md"
-    ]
-  },
-  {
-    "id": "css-sticky-stack",
-    "prompt": "Stack the case-study cards so each one sticks under the header and shrinks as the next slides over it, without JavaScript.",
-    "expected_references": [
-      "references/css-scroll-effects.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
+      "references/media.md",
       "references/gsap.md"
     ]
   },
   {
-    "id": "smoother-depth-layers",
-    "prompt": "Our GSAP page runs ScrollSmoother. Make the hero's shapes drift at different depths without starting out of place above the fold.",
-    "expected_references": [
-      "references/layered-visuals.md"
-    ],
-    "forbidden_references": [
-      "references/motion.md",
-      "references/video.md"
-    ]
-  },
-  {
-    "id": "gsap-section-timeline",
-    "prompt": "On our vanilla Vite site with GSAP, build a pinned 'how it works' section whose four steps light up in turn as the reader scrolls through it.",
-    "expected_references": [
-      "references/gsap.md",
-      "references/scenes.md"
-    ],
-    "forbidden_references": [
-      "references/motion.md",
-      "references/video.md"
-    ]
-  },
-  {
-    "id": "gsap-triggers-after-navigation",
-    "prompt": "After navigating between pages in our Next.js app, GSAP ScrollTriggers fire twice and their start positions are off.",
-    "expected_references": [
-      "references/gsap.md",
-      "references/page-transitions.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/css-scroll-effects.md"
-    ]
-  },
-  {
-    "id": "next-journal-view-transitions",
-    "prompt": "Add page transitions to our Next.js App Router journal: the cover morphs from the index card into the article hero, and the page slides with the direction.",
-    "expected_references": [
-      "references/page-transitions.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/scenes.md"
-    ]
-  },
-  {
-    "id": "lenis-route-glide",
-    "prompt": "Two pages share one Lenis layout. Clicking a link while the page still glides lands the next page at its bottom, and back lands at the wrong place.",
-    "expected_references": [
-      "references/page-transitions.md",
-      "references/scroll-authority.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/text.md"
-    ]
-  },
-  {
-    "id": "scrollytelling-chart-story",
-    "prompt": "Build a data story: a sticky chart beside six text steps that changes as each step reaches the middle of the screen, stacked on phones, in React.",
-    "expected_references": [
-      "references/preflight.md",
-      "references/scrollytelling.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "gsap-grid-to-detail-flip",
-    "prompt": "On our vanilla GSAP page, clicking a project in the grid should open it into a detail view in place, the image gliding from its thumbnail without restarting its video.",
-    "expected_references": [
-      "references/page-transitions.md",
-      "references/gsap.md"
-    ],
-    "forbidden_references": [
-      "references/scrollytelling.md",
-      "references/sequences.md"
-    ]
-  },
-  {
-    "id": "pinned-3d-turn",
-    "prompt": "On our Motion site, an R3F model should turn as the reader scrolls a pinned section; readers can also drag it to look closer.",
-    "expected_references": [
-      "references/webgl.md",
-      "references/scenes.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/layered-visuals.md"
-    ]
-  },
-  {
-    "id": "canvas-lags-copy",
-    "prompt": "The three.js canvas in our pinned scene runs a frame behind the text over it and glides in from the start after a reload.",
-    "expected_references": [
-      "references/verification.md",
-      "references/webgl.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/brownfield-coexistence.md"
-    ]
-  },
-  {
-    "id": "layered-hero-planes",
-    "prompt": "I have a cut-out product shot, a background plate and some foreground foliage. Make them move at different depths as the hero scrolls away, and let them lean toward the mouse a little.",
-    "expected_references": [
-      "references/layered-visuals.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/webgl.md"
-    ]
-  },
-  {
-    "id": "scrolly-photos-flash",
-    "prompt": "Our scrollytelling section swaps between full-bleed photographs as the steps pass, and every swap flashes the page background for a moment.",
-    "expected_references": [
-      "references/scrollytelling.md"
-    ],
-    "forbidden_references": [
-      "references/video.md",
-      "references/scenes.md"
-    ]
-  },
-  {
-    "id": "harness-shows-posters",
-    "prompt": "Our Playwright run of verify-motion passes every scene, but the screenshots only ever show the video posters, never a frame of the scrub.",
+    "id": "prove-it-works",
+    "prompt": "How do we prove the page transitions and reveals work before we ship?",
     "expected_references": [
       "references/verification.md"
     ],
     "forbidden_references": [
-      "references/brownfield-coexistence.md",
-      "references/text.md"
-    ]
-  },
-  {
-    "id": "busy-hero",
-    "prompt": "Our hero headline steps a little as its Motion entrance settles, and the three.js scene behind it lags while the entrance plays. Fix the hero.",
-    "expected_references": [
-      "references/entrances.md",
-      "references/performance.md",
-      "references/webgl.md"
-    ],
-    "forbidden_references": [
-      "references/scenes.md",
-      "references/video.md"
+      "references/media.md",
+      "references/scenes.md"
     ]
   }
 ]

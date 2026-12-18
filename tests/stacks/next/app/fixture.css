@@ -1,0 +1,4 @@
+body { margin: 0; font: 18px/1.5 system-ui, sans-serif; }
+main { padding: 0 2rem; }
+.tall { height: 150vh; }
+.block { height: 40vh; background: #ddd; }

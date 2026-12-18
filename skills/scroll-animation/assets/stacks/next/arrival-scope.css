@@ -1,0 +1,10 @@
+/* arrival-scope.css: ArrivalScope's states, after core/motion.css. A route entered by a link holds its entrances until
+   its view transition has finished; one entered by back/forward shows at rest. The old route leaves over the new one
+   (leave-enter); the new route needs no animation of its own: its entrances are its arrival. */
+html[data-motion] [data-arrival-scope][data-held] :is([data-enter], [data-enter="words"] > .word) { animation-play-state: paused; }
+html[data-motion] [data-arrival-scope][data-static] :is([data-enter], [data-enter] > .word) { animation: none; }
+[data-arrival-scope] { display: contents; }
+
+::view-transition-group(.route-leave) { z-index: 1; }
+::view-transition-old(.route-leave) { animation: var(--leave-duration, 420ms) cubic-bezier(0.33, 1, 0.68, 1) both route-leave; }
+@keyframes route-leave { to { opacity: 0; } }

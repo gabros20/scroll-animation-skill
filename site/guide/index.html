@@ -1,190 +1,178 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-arrival-mode="leave-enter">
   <head>
     <meta charset="utf-8" />
+    <!--motion-head-->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!--animation-gate-->
-    <!--view-transitions-opt-in-->
-    <title>Guide · scroll-animation</title>
+    <title>The guide · scroll-animation</title>
     <meta
       name="description"
-      content="How the scroll-animation storefront moves: one scroll authority per page, five clocks, reduced motion as an alternate scene, content that reads without JavaScript."
+      content="How the scroll-animation skill builds motion for websites: the arrival rule, entrances, reveals, scroll effects, pinned scenes, loaders, media and the three stack routes."
     />
-    <link rel="stylesheet" href="/src/styles/guide.css" />
-    <script type="module" blocking="render" src="/src/pages/transitions.ts"></script>
     <script type="module" src="/src/pages/guide.ts"></script>
   </head>
   <body>
-    <header class="site-header" data-header data-header-ink-default="light" data-header-ink="light">
+    <header class="site-header">
       <a class="site-header__mark" href="/">scroll-animation</a>
       <nav class="site-header__nav" aria-label="Site">
         <a href="/">Home</a>
         <a href="/guide/" aria-current="page">Guide</a>
+        <a href="https://github.com/gabros20/scroll-animation-skill">GitHub</a>
       </nav>
-      <!-- Scroll clock, no script: css/scroll-effects.css scales it with the page's scroll(root) timeline. -->
       <div class="reading-progress" data-scroll-fx="progress" aria-hidden="true"></div>
     </header>
 
-    <main id="main">
-      <article class="guide">
-        <header class="guide__head" data-header-theme="light">
-          <p class="eyebrow">Guide</p>
-          <h1 class="guide__title">How this storefront moves</h1>
-          <p class="guide__lede">
-            The home page is Expressive: a pinned scene, a rail, and ScrollSmoother, kept as the skill's example for a
-            site that already runs it. This page is Reading: native scrolling, decoration on CSS timelines, entrances
-            that play once. Both are built from the same blocks.
-          </p>
-        </header>
+    <main id="main" class="guide" data-theme="light">
+      <header class="guide__head">
+        <p class="eyebrow" data-enter="fade">The guide</p>
+        <h1 class="guide__title" data-split data-enter-order="1">How the motion is built</h1>
+        <p class="guide__lede" data-enter data-enter-order="3">
+          The rules the pack holds to, in the order a page meets them: arriving, entering, scrolling, loading. Each
+          one is in the skill's references with the test that measured it.
+        </p>
+      </header>
 
-        <section class="guide__section" id="authority" data-header-theme="light" data-reveal>
-          <h2 data-reveal-item>One scroll authority per page</h2>
-          <p data-reveal-item>
-            A page has exactly one scroll authority: native (the browser), Lenis (it smooths the real scroll position)
-            or ScrollSmoother (it moves a transformed content wrapper). Two owners fight over the same position every
-            frame.
+      <nav class="guide__toc" aria-label="On this page" data-enter data-enter-order="4">
+        <a href="#arrival">Arrival</a>
+        <a href="#entrances">Entrances</a>
+        <a href="#reveals">Reveals</a>
+        <a href="#scroll">Scroll effects</a>
+        <a href="#pins">Pins and rails</a>
+        <a href="#loading">Loading</a>
+        <a href="#media">Media</a>
+        <a href="#stacks">Stacks</a>
+        <a href="#checks">Checks</a>
+      </nav>
+
+      <article class="guide__body">
+        <section id="arrival">
+          <div>
+          <h2>Arrival</h2>
+          <p>
+            One thing animates a page's arrival: the view transition, or the page's entrances after it has finished.
+            <code>core/gate.js</code> runs as a classic script, first in the head, and sets <code>data-arrival</code>
+            to <code>load</code>, <code>site</code> or <code>history</code> before the first frame. The entrances are
+            held at their first keyframe and run when <code>data-arrived</code> appears; back and forward arrive at
+            rest. Prerendered pages and the back/forward cache are handled.
           </p>
-          <p data-reveal-item>
-            Native is the default, and the right choice for reading-first and accessibility-first pages like this one.
-            When a desktop page wants smoothing, Lenis smooths the real scroll position, so sticky, fixed and CSS
-            scroll timelines keep working. ScrollSmoother is legacy: its transformed wrapper breaks sticky and fixed
-            elements, jitters on iOS and fights scroll restoration, so it stays only for sites that already run it,
-            like the home page, with its fixed UI outside the wrapper.
+          <p>
+            The cross-document opt-in, <code>@view-transition { navigation: auto }</code>, goes inline in the head
+            before any stylesheet. From a linked stylesheet Chrome ran 0 of 12 transitions and Chromium 5 of 12;
+            inline, 12 of 12.
           </p>
-          <p data-reveal-item>
-            The owner stamps itself on <code>&lt;html data-scroll-authority&gt;</code>. Here it reads
-            <code>native</code>; on the home page, <code>smoother</code>.
-          </p>
+          </div>
         </section>
 
-        <figure class="figure" id="decoration" data-header-theme="dark">
-          <div class="figure__frame">
-            <div class="figure__art" data-scroll-fx="parallax" aria-hidden="true">
-              <span class="figure__ring figure__ring--1"></span>
-              <span class="figure__ring figure__ring--2"></span>
-              <span class="figure__ring figure__ring--3"></span>
-              <span class="figure__ring figure__ring--4"></span>
+        <section id="entrances">
+          <motion-reveal>
+            <h2>Entrances</h2>
+            <p>
+              <code>data-enter</code> (rise, fade, scale or words) with <code>data-enter-order</code> 0–5 for the
+              cascade, 120 ms a step. A heading's words are split when the site is built, so the first frame already
+              has them and the heading reads as written. Only the first screen uses entrances; everything below it is
+              a reveal.
+            </p>
+          </motion-reveal>
+        </section>
+
+        <section id="reveals">
+          <motion-reveal>
+            <h2>Reveals</h2>
+            <p>
+              <code>&lt;motion-reveal&gt;</code> decides after the page has arrived: on screen or above it, it stays as
+              it is; entirely below the viewport, it hides there and reveals once. Nothing someone may have seen is
+              ever hidden, so there is nothing to animate twice, and no failsafe is needed without JavaScript.
+            </p>
+          </motion-reveal>
+        </section>
+
+        <section id="scroll">
+          <motion-reveal>
+            <h2>Scroll effects</h2>
+            <p>
+              Parallax, fades, scale and a reading-progress bar (the line under the header) on CSS scroll and view
+              timelines, opted in with <code>data-scroll-fx</code>. Every rule sits inside <code>@supports</code> and a
+              reduced-motion guard; only <code>translate</code>, <code>scale</code> and <code>opacity</code>; never an
+              ancestor with <code>overflow: hidden</code>.
+            </p>
+          </motion-reveal>
+          <figure class="figure">
+            <div class="figure__frame">
+              <span class="figure__shape" data-scroll-fx="parallax" style="--fx-parallax: 70px" aria-hidden="true"></span>
+              <span class="figure__label" data-scroll-fx="fade-in scale-in">data-scroll-fx="parallax"</span>
             </div>
-          </div>
-          <figcaption class="figure__caption">
-            Parallax from <code>css/scroll-effects.css</code>: the art drifts on its own <code>view()</code> timeline,
-            with no script. Firefox, reduced motion and print show it at rest.
-          </figcaption>
-        </figure>
-
-        <section class="guide__section" id="clocks" data-header-theme="light" data-reveal>
-          <h2 data-reveal-item>Five clocks</h2>
-          <p data-reveal-item>
-            Every animation runs on one of five clocks: trigger (it plays once when content arrives), scroll (a
-            function of the reader's position in a range), media (it follows what a video decoder presents), render
-            (a render loop) and route (once per navigation or page load). Name the clock first: it decides the cost,
-            the engine and which traps apply.
-          </p>
-          <p data-reveal-item>
-            The paragraphs on this page run on the trigger clock, and so do the five steps below: each one changes the
-            panel beside it once, as it reaches the middle of the screen. The bar under the header runs on the scroll
-            clock, with no JavaScript at all. A link between this page and the home page runs on the route clock.
-          </p>
+            <figcaption>The shape drifts on a view timeline; the label fades and grows in as it enters.</figcaption>
+          </figure>
         </section>
 
-        <!-- scrolly-steps: the panel sticks beside the steps from 1024 px up, and the step at the middle of the
-             viewport marks its clock (css/scrolly.css, pages/clock-steps.ts). Phones, no JavaScript and print read the
-             steps alone: the panel only repeats their names. -->
-        <section class="clock-steps" data-scrolly aria-label="The five clocks, one at a time" data-header-theme="light">
-          <div class="clock-steps__panel" data-scrolly-graphic>
-            <figure class="clock-panel" data-scrolly-state="clocks">
-              <span class="clock-panel__marker" aria-hidden="true"></span>
-              <ol class="clock-panel__list" aria-hidden="true">
-                <li data-clock="0"><strong>Trigger</strong> plays once</li>
-                <li data-clock="1"><strong>Scroll</strong> follows the position</li>
-                <li data-clock="2"><strong>Media</strong> follows the decoder</li>
-                <li data-clock="3"><strong>Render</strong> runs every frame</li>
-                <li data-clock="4"><strong>Route</strong> once per page</li>
-              </ol>
-            </figure>
-          </div>
-          <ol class="clock-steps__list" data-scrolly-steps>
-            <li class="clock-step" data-scrolly-step data-scrolly-show="clocks">
-              <p class="eyebrow">Trigger</p>
-              <p>
-                It plays once, when content arrives: an entrance, a count-up, a heading revealed line by line. It
-                fires as an element crosses a line in the viewport, and then it is done; scrolling back never replays
-                it.
-              </p>
-            </li>
-            <li class="clock-step" data-scrolly-step data-scrolly-show="clocks">
-              <p class="eyebrow">Scroll</p>
-              <p>
-                It is a function of where the reader is in a range: a pinned scene, a rail, the bar under this
-                page's header. It never runs on a timer, so stopping the scroll stops the motion.
-              </p>
-            </li>
-            <li class="clock-step" data-scrolly-step data-scrolly-show="clocks">
-              <p class="eyebrow">Media</p>
-              <p>
-                It follows what a video decoder presents: a scrubbed film, an image sequence on a canvas. The scroll
-                asks for a time; the frame on screen is whatever the decoder had ready.
-              </p>
-            </li>
-            <li class="clock-step" data-scrolly-step data-scrolly-show="clocks">
-              <p class="eyebrow">Render</p>
-              <p>
-                A loop that draws every frame while it is on screen: a WebGL scene, a cursor follower, a marquee that
-                speeds up with the scroll. It costs the most, so it stops when it leaves the screen.
-              </p>
-            </li>
-            <li class="clock-step" data-scrolly-step data-scrolly-show="clocks">
-              <p class="eyebrow">Route</p>
-              <p>
-                It runs once per navigation or page load: the crossfade between this page and the home page, a
-                cover that grows into its article, a loading screen for a scene that needs its assets first. Then the
-                page's scroll takes over where the navigation left it.
-              </p>
-            </li>
-          </ol>
+        <section id="pins">
+          <motion-reveal>
+            <h2>Pins and rails</h2>
+            <p>
+              <code>&lt;motion-pin&gt;</code> pins with CSS sticky in <code>lvh</code> and measures progress by its own
+              box: (scroll − top) / (height − stage height), never <code>innerHeight</code>, which follows the iOS
+              toolbar. Acts switch past the midpoint so they never flicker; a rail travels exactly its track's width.
+              The home page's ladder and routes are both.
+            </p>
+          </motion-reveal>
         </section>
 
-        <section class="guide__section" id="reduced-motion" data-header-theme="light" data-reveal>
-          <h2 data-split-reveal>Reduced motion is an alternate scene</h2>
-          <p data-reveal-item>
-            <code>prefers-reduced-motion: reduce</code> doesn't mean the same animation, faster. It means a composition
-            with no positional movement that still tells the story.
-          </p>
-          <p data-reveal-item>
-            Here, that is every entrance shown at rest, this heading unsplit, and the bar and the parallax gone. On the
-            home page ScrollSmoother runs in its native mode, the pinned scene collapses to normal flow and the rail
-            becomes a native scroller that snaps panel by panel. Both pages follow the setting live.
-          </p>
+        <section id="loading">
+          <motion-reveal>
+            <h2>Loading</h2>
+            <p>
+              A page that needs assets before it can show declares a hold (<code>&lt;html data-hold="loader"&gt;</code>)
+              and releases it when they are in. <code>&lt;motion-loader&gt;</code> is the scrim: a minimum and a
+              maximum time, then one hand-off to the entrances. <code>preloadGate()</code> fetches what the first
+              screen needs and paces the rest after arrival, so heavy starts never land in one frame.
+            </p>
+          </motion-reveal>
         </section>
 
-        <section class="guide__section" id="no-js" data-header-theme="light" data-reveal>
-          <h2 data-reveal-item>Content reads without JavaScript</h2>
-          <p data-reveal-item>
-            Hidden entrance states apply only under <code>html[data-animation="on"]</code>, which an inline script in
-            the head sets before the first paint. A reader with JavaScript off sees every word, and if no engine boots
-            within 4 seconds a CSS failsafe reveals the page.
-          </p>
-          <p data-reveal-item>
-            The home page's headline is split into words when the site is built, and CSS animates it from the first
-            frame: nothing on its path to the first paint waits for a script.
-          </p>
+        <section id="media">
+          <motion-reveal>
+            <h2>Media</h2>
+            <p>
+              Video loops play only while on screen and pause for reduced motion. Image sequences decode two frames at
+              a time in a worker: in a burst, Chromium's main thread stalled for 149 ms; through the worker, 5 ms.
+              Canvas scenes render on OffscreenCanvas in a worker where it runs, show their poster first and hand off
+              without a flash.
+            </p>
+          </motion-reveal>
         </section>
 
-        <aside class="guide__aside" data-header-theme="dark" data-reveal data-reveal-margin="0px">
-          <h2 data-reveal-item>Checked in three engines</h2>
-          <p data-reveal-item>
-            The site's checks drive both pages in Chromium, WebKit and Firefox: the scroll authority each page stamps,
-            the pinned timeline rising through its pin, the rail's track moving, every entrance landing, reduced
-            motion, JavaScript off, layout shift during load, and <code>mount()</code> creating the blocks in page
-            order and leaving nothing behind.
-          </p>
-          <p data-reveal-item><a class="button" href="/">Back to the home page</a></p>
-        </aside>
+        <section id="stacks">
+          <motion-reveal>
+            <h2>Stacks</h2>
+            <p>
+              The same pack in every stack. Plain HTML pastes the head; Astro renders it with
+              <code>MotionHead</code> and hashes it for the CSP, with no client router; Next.js adds
+              <code>ArrivalScope</code> in <code>template.tsx</code>, because React runs effects after its view
+              transition has finished.
+            </p>
+          </motion-reveal>
+        </section>
+
+        <section id="checks">
+          <motion-reveal>
+            <h2>Checks</h2>
+            <p>
+              <code>audit-motion</code> reads a project for the mistakes that fail silently: the opt-in in a
+              stylesheet, a deferred gate, a client router, <code>overflow-x: hidden</code> on the root.
+              <code>verify-motion</code> drives a real browser, records every frame of the arrival and names anything
+              that was shown, hidden and shown again. This site passes both in Chromium, WebKit and Firefox.
+            </p>
+          </motion-reveal>
+        </section>
+
+        <motion-reveal class="guide__end">
+          <p><a class="button button--solid" href="/">Back to the home page</a></p>
+        </motion-reveal>
       </article>
     </main>
 
-    <footer class="site-footer" data-header-theme="dark">
-      <p>scroll-animation · <a href="/">Home</a></p>
+    <footer class="site-footer">
+      <p>scroll-animation 3.0 · <a href="/">Home</a> · <a href="https://github.com/gabros20/scroll-animation-skill">GitHub</a></p>
     </footer>
   </body>
 </html>

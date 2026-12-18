@@ -1,7 +1,7 @@
 {
   "name": "scroll-animation-skill",
-  "version": "2.2.1",
-  "description": "Build, fix and review scroll-driven animation for editorial and creative websites: triggered entrances, pinned scroll scenes, scrubbed video and image sequences, layered visuals, page transitions, smooth scroll and Three.js scroll experiences, with GSAP, Motion, native CSS scroll timelines and WebGL, plus the performance, accessibility and verification discipline they need.",
+  "version": "3.0.0",
+  "description": "Build, fix and review scroll and page motion for websites in plain HTML, Astro or Next.js: an arrival gate so nothing animates twice, cross-document view transitions, CSS entrances and reveals, scroll effects, pinned scenes and rails, scrim loaders, video loops, image sequences and canvas scenes in workers, with GSAP for choreography and Lenis only where inertia is the concept.",
   "author": {
     "name": "gabros20",
     "url": "https://github.com/gabros20"
@@ -13,28 +13,28 @@
     "agent-skill",
     "scroll-animation",
     "scroll-driven",
+    "view-transitions",
+    "css-scroll-timelines",
+    "custom-elements",
+    "astro",
+    "nextjs",
     "gsap",
     "scrolltrigger",
-    "motion",
     "lenis",
-    "css-scroll-timelines",
-    "threejs",
-    "react-three-fiber",
-    "creative-coding",
     "web-animation"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Scroll Animation",
-    "shortDescription": "Scroll-driven motion for editorial and creative sites",
-    "longDescription": "A motion system for editorial and creative websites. It sorts every animation by the clock that drives it (arrival, scroll, media or a render loop), picks the right engine for each job (CSS scroll timelines, Motion for React, GSAP timelines and plugins, Three.js/R3F), keeps one scroll authority per page (native or Lenis; ScrollSmoother for legacy sites), holds entrances through a page lifecycle that knows each visit and route change, and ships tested, copy-and-own blocks: reveals, split text, pinned scenes, horizontal rails, scrubbed video, image sequences, page transitions and scroll-driven 3D. It carries the iOS Safari, video-encoding, accessibility and performance fixes this work needs, and a CLI that copies blocks, prepares media and verifies the result in a real browser.",
+    "shortDescription": "Scroll and page motion for websites, vanilla first",
+    "longDescription": "A tested, vanilla motion pack for websites and the references behind it, routed by stack (plain HTML, Astro, Next.js) and by job. One inline gate decides before the first frame how each page arrives, so the view transition and the entrances never run at once; CSS does entrances, reveals and scroll decoration; light-DOM custom elements do pins, rails, video loops, image sequences (decoded in a worker), canvas scenes (OffscreenCanvas when they run on their own) and a scrim loader with a clean hand-off; GSAP is for choreography only, on one shared ticker; Lenis stays off unless inertia is the concept. Every path is covered by browser tests in Chromium, WebKit and Firefox, and the audit and verify tools prove it on your site.",
     "developerName": "gabros20",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Use $scroll-animation to pin this section and scrub the product video as the reader scrolls.",
-      "Use $scroll-animation to add smooth scroll and split-text reveals to this GSAP landing page.",
-      "Use $scroll-animation to find out why the pinned scene jumps on iPhone."
+      "Use $scroll-animation to add page transitions and a word-by-word hero headline to this Astro site without anything animating twice.",
+      "Use $scroll-animation to pin this section and scrub the product turn as the reader scrolls.",
+      "Use $scroll-animation to find out why the heading fades up twice when I click between pages."
     ],
     "brandColor": "#c2410c"
   }

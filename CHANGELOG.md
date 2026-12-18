@@ -12,6 +12,72 @@ the newest release heading below, and the release tag.
 ### Added
 - Queue unreleased changes here.
 
+## [3.0.0] - 2026-12-18
+
+A rewrite around the browser platform. The pack is plain JavaScript and CSS (light-DOM custom elements, one inline
+gate, one ticker) and runs unchanged in a single `.html` file, an Astro site and a Next.js app; only a thin adapter
+per stack differs. It ships only paths that pass browser tests in Chromium, WebKit and Firefox.
+
+### Added
+- **The arrival rule and gate.** `core/gate.js`, a classic script inline first in `<head>`, decides before the first
+  frame how a page arrives (`data-motion`, `data-arrival` = load | site | history, `data-arrival-static`,
+  `data-arrived`), so the view transition and the entrances never run at once. Modes `leave-enter` (default),
+  `crossfade`, `curtain`. Holds (`<html data-hold>`) with a 3 s / 5 s failsafe; prerender and bfcache handled.
+- **The view-transition opt-in inline** (`core/view-transition.html`): from a linked stylesheet, transitions ran 0 to
+  5 times in 12 navigations; inline, 12 of 12.
+- **CSS entrances** (`data-enter` rise | fade | scale | words, `data-enter-order` 0–5) and build-time word splitting
+  (`splitWordsHTML`, `SplitWords.astro`, `SplitWords.tsx`).
+- **Custom elements:** `motion-reveal` (hides only what is below the viewport, after arrival), `motion-pin` (CSS
+  sticky, progress by its own box, acts, exact-travel rails), `motion-video`, `motion-sequence` (decode worker, two
+  in flight, memory window), `motion-scene` (tiers, poster hand-off, OffscreenCanvas worker scenes with a main-thread
+  fallback), `motion-loader` (scrim with a one-sided hand-off).
+- **Loading:** `preload()`, `firstScreenAssets()`, `preloadGate()`; `afterArrival()` spreads costly starts one per
+  frame.
+- **Stack adapters:** `stacks/astro` (`MotionHead`, CSP hashes, `cspFirst()`), `stacks/next` (`MotionHead`,
+  `ArrivalScope` for `<ViewTransition>` in `template.tsx`, `MotionElements`, JSX types).
+- **References routed by stack and job:** arrival, entrances, loading, scroll, gsap, media, scenes, accessibility,
+  performance, verification, stack-html, stack-astro, stack-next, sources.
+- **Tests:** browser suites (arrival, loading, pin, smooth, video, sequence, scene), Astro and Next stack fixtures,
+  the tools suite, a prerender lab and a decode measurement script.
+- `verify-motion.mjs --arrival` (every frame from the first: nothing seen, hidden and shown again) and `--scenes` for
+  `<motion-pin>`.
+
+### Changed
+- `audit-motion.mjs`: 14 rules for v3 (opt-in in a stylesheet, deferred gate, entrances without a gate, ClientRouter,
+  Next's removed flag, scroll-timeline order and guards, `transform` beside `translate`, root `overflow-x: hidden`,
+  Lenis and ScrollTrigger mistakes, video attributes), self-tested from samples in the file.
+- `verify-motion.mjs` rewritten: `--arrival`, `--nav`, `--reveal`, `--scenes`, `--font-swap` on the new attributes.
+- Lenis: `autoRaf: false`, stepped first in the shared ticker, `ScrollTrigger.update` on scroll (one frame late
+  without it, measured), `stopInertiaOnNavigate`, fine pointers only.
+- The CLI is the media commands only: `probe`, `loop`, `sequence`, `scrub`, `poster`. `loop --loop-from` is gone with
+  `LoopVideo`.
+- The storefront (`site/`) is rebuilt on the plain HTML + Vite route: it imports the pack where it ships, inlines the
+  gate and the opt-in through `stacks/inline.ts`, and shows entrances, reveals, a pinned ladder of acts, a rail and CSS
+  scroll effects, with no GSAP and no smooth scroll. `pnpm check` runs `audit-motion` and `verify-motion` on it in
+  Chromium, WebKit and Firefox.
+
+### Removed
+- Motion (motion.dev) and every React block, the GSAP block set, the engine-free `.ts` cores, `PageLifecycle` and the
+  page lifecycle, ScrollSmoother, scroll wells, header ink, count-up, scrollytelling steps, layout morphs, the
+  render bridge, `config.ts`, `registry.json`.
+- `scroll-animation add | remove | list` and `.scroll-animation.lock.json`; `anchor-check.mjs`; `examples/folio`.
+
+### Migrating from 2.x
+- Copy `assets/` to `src/motion/` (it replaces `src/animation/`); delete `.scroll-animation.lock.json`.
+- Replace `GATE_SCRIPT` with the stack's `MotionHead` (or the inline gate), and move any `@view-transition` rule out
+  of stylesheets into the inline opt-in.
+- `data-entrance` / `page.ts` / `<PageLifecycle>` → `data-arrival` and `arrival()` from `core/arrival.js`; Next.js:
+  `<ViewTransition>` with `<ArrivalScope>` in `app/template.tsx`.
+- `Reveal`, `reveal()`, `mountReveals` → `data-enter` in the first screen, `<motion-reveal>` below it.
+- `PinnedScene`, `pinnedScene()`, `horizontalRail()` → `<motion-pin>` (acts, `data-rail`); GSAP timelines read
+  `pin.onProgress`.
+- `LoopVideo` → `<motion-video>`; `FrameSequence` → `<motion-sequence>` (re-run `media sequence` for the manifest);
+  `ScrubVideo` → a sequence where possible.
+- `usePinnedSceneRender` / `render-bridge` → `<motion-scene>` scenes on the shared ticker.
+- ScrollSmoother → native scrolling, or Lenis through `enableLenis()`.
+- Header ink, count-up, scroll wells and scrollytelling steps are not in the pack: build them on `<motion-pin>`,
+  `<motion-reveal>` or a small element of your own, or keep your 2.x copy.
+
 ## [2.2.1] - 2026-11-22
 
 ### Changed (documentation)
@@ -446,7 +512,8 @@ scrubbed-video scene per page, looping video, header ink that follows the sectio
 scroll wells, and brownfield coexistence with GSAP and Lenis, for Motion and GSAP, plus the
 static audit, the runtime verifier and the anchor check.
 
-[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v3.0.0
 [2.2.1]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.2.1
 [2.2.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.2.0
 [2.1.2]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.1.2

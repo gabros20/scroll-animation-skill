@@ -1,9 +1,9 @@
 /*
- * styles/site.css — what both pages share: tokens, type, the fixed header and its inks, section themes, buttons. Plain
- * and readable on purpose; the design pass comes later.
+ * styles/site.css: what both pages share: tokens, type, the header, section themes, buttons.
  *
- * - Sections take their palette from the same token that sets the header's ink: [data-header-theme="dark"|"light"].
+ * - Sections take their palette from [data-theme="dark"|"light"].
  * - No transform in here, and no `overflow: hidden` on anything that holds a pin or a scroll effect (use `clip`).
+ * - No transition on opacity, translate or scale: the pack animates those (one writer per property).
  */
 
 :root {
@@ -68,14 +68,16 @@ code {
 }
 
 /* ── Sections ─────────────────────────────────────────────────────────────────────────────────── */
-[data-header-theme='light'] {
+[data-theme='light'] {
   --muted: #5f594d;
+  --accent-ink: #b4411b;
   background: var(--paper);
   color: var(--ink);
 }
 
-[data-header-theme='dark'] {
+[data-theme='dark'] {
   --muted: #b8b0a0;
+  --accent-ink: #f08a5d;
   background: var(--ink);
   color: var(--paper);
 }
@@ -105,12 +107,12 @@ code {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-/* ── The fixed header ──────────────────────────────────────────────────────────────────────────────
- * Its ink, text and a translucent backdrop, follows the section under its bottom edge (header-theme.ts); the server
- * renders the first section's ink. css/header-theme.css holds the one transition for both. */
+/* ── The header ───────────────────────────────────────────────────────────────────────────────────
+ * Sticky, so it never covers a pin's stage from above the stage's top. Its own view-transition name keeps it still
+ * while the page under it hands over. */
 .site-header {
-  position: fixed;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
   z-index: 10;
   height: var(--header-h);
   display: flex;
@@ -118,27 +120,25 @@ code {
   justify-content: space-between;
   gap: 24px;
   padding: 0 var(--gutter);
-  color: var(--paper);
-}
-
-[data-header][data-header-ink='light'] {
   color: var(--ink);
-  background-color: color-mix(in srgb, var(--paper) 90%, transparent);
+  background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(12px);
+  view-transition-name: site-header;
 }
 
-[data-header][data-header-ink='dark'] {
-  color: var(--paper);
-  background-color: color-mix(in srgb, var(--ink) 90%, transparent);
+html {
+  scroll-padding-top: var(--header-h);
 }
 
 .site-header__mark {
   font: 700 1rem/1 var(--font-mono);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-header__nav {
   display: flex;
-  gap: 20px;
+  gap: clamp(12px, 2vw, 20px);
   font-weight: 500;
 }
 
@@ -154,4 +154,34 @@ code {
 .site-footer {
   padding: 48px var(--gutter) 64px;
   font-size: 0.9375rem;
+}
+
+.button--solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.button--solid:hover {
+  background: color-mix(in srgb, var(--accent) 85%, black);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+pre {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font: 0.875rem/1.6 var(--font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }

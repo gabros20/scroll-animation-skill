@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Broken on purpose</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-pin.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-pin.js"></script>
+<!-- The classic bug: a late from() animates the heading in after a frame has already shown it. -->
+<script type="module">
+  const h1 = document.querySelector('h1')
+  requestAnimationFrame(() => requestAnimationFrame(() => h1.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 })))
+</script>
+</head>
+<body>
+<main>
+  <h1>Seen, hidden, shown again</h1>
+  <div style="height: 40vh"></div>
+  <!-- overflow: hidden on an ancestor makes it the scroll container: the stage stops pinning. -->
+  <div style="overflow: hidden">
+    <motion-pin id="unpinned" style="--runway: 3"><div data-pin-stage><p>Stage</p></div></motion-pin>
+  </div>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

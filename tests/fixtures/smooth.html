@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Lenis and GSAP on one ticker</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<script type="importmap">
+  { "imports": { "lenis": "/node_modules/lenis/dist/lenis.mjs", "gsap": "/node_modules/gsap/index.js", "gsap/": "/node_modules/gsap/" } }
+</script>
+<script type="module">
+  import Lenis from 'lenis'
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger.js'
+  import { setupGsap } from '/skills/scroll-animation/assets/scroll/gsap.js'
+  import { enableLenis } from '/skills/scroll-animation/assets/scroll/lenis.js'
+  import { ticker } from '/skills/scroll-animation/assets/core/ticker.js'
+  import { arrival } from '/skills/scroll-animation/assets/core/arrival.js'
+
+  setupGsap(gsap, { ScrollTrigger })
+  const life = new AbortController()
+  window.__test = { life, lenis: enableLenis(Lenis, { signal: life.signal, gsap, ScrollTrigger }), ticks: [] }
+  ticker.add(() => __test.ticks.push(gsap.ticker.frame))
+  await arrival()
+  __test.tween = gsap.to('.box', { x: 600, ease: 'none', scrollTrigger: { trigger: '.track', start: 'top bottom', end: 'bottom top', scrub: true } })
+</script>
+<style>.track { height: 100vh; margin: 50vh 0; } .box { width: 80px; height: 80px; background: #333; }</style>
+</head>
+<body>
+<main>
+  <h1>Smooth</h1>
+  <div class="tall"></div>
+  <div class="track"><div class="box"></div></div>
+  <div class="tall"></div>
+</main>
+</body>
+</html>

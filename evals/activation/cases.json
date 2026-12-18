@@ -15,11 +15,6 @@
     "should_trigger": true
   },
   {
-    "id": "header-ink-over-dark",
-    "prompt": "Our transparent fixed header should switch to white text over the dark sections as they scroll under it.",
-    "should_trigger": true
-  },
-  {
     "id": "gsap-lenis-brownfield",
     "prompt": "The site already runs GSAP ScrollTrigger and Lenis. Add one more scroll-driven section without breaking the existing timelines.",
     "should_trigger": true
@@ -80,11 +75,6 @@
     "should_trigger": true
   },
   {
-    "id": "lenis-motion-lag",
-    "prompt": "With Lenis on, our Motion useScroll parallax trails the page by a frame and looks like it's swimming.",
-    "should_trigger": true
-  },
-  {
     "id": "modal-open-close",
     "prompt": "Animate the settings modal opening and closing with a scale and fade.",
     "should_trigger": false
@@ -102,11 +92,6 @@
   {
     "id": "css-sticky-card-stack",
     "prompt": "Make the case-study cards stack as I scroll: each sticks under the header and shrinks as the next one slides over it, in plain CSS.",
-    "should_trigger": true
-  },
-  {
-    "id": "velocity-marquee",
-    "prompt": "The logo ticker should speed up and run backwards with the reader's scroll, and it needs a pause button.",
     "should_trigger": true
   },
   {
@@ -173,6 +158,21 @@
   {
     "id": "layered-parallax-hero",
     "prompt": "Build a layered hero where the mountains, the product and the foreground grass drift at different depths as the reader scrolls past.",
+    "should_trigger": true
+  },
+  {
+    "id": "heading-animates-twice",
+    "prompt": "On our Astro site the hero heading fades up twice when I click between pages, but only once on refresh.",
+    "should_trigger": true
+  },
+  {
+    "id": "scrim-preloader",
+    "prompt": "Add a logo preloader that covers the first screen until the hero video and fonts are ready, then reveals the page with the headline rising in.",
+    "should_trigger": true
+  },
+  {
+    "id": "sequence-worker-jank",
+    "prompt": "Our scroll-scrubbed image sequence janks on load and on fast scrolls; can we decode the frames off the main thread?",
     "should_trigger": true
   }
 ]

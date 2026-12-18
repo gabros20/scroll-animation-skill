@@ -1,0 +1,7 @@
+<!--
+  The cross-document view-transition opt-in. Inline, in <head>, before any stylesheet; never in a bundled stylesheet:
+  from a linked stylesheet Chrome ran 0 of 12 transitions and Chromium 5 of 12, at random; inline, 12 of 12
+  (references/arrival.md). Under a CSP, hash its exact text into style-src. A global
+  `* { animation-duration: 0.01ms }` does not reach ::view-transition-*, so reduced motion turns it off here.
+-->
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>

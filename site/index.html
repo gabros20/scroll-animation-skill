@@ -1,238 +1,224 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-arrival-mode="leave-enter">
   <head>
     <meta charset="utf-8" />
+    <!--motion-head-->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!--animation-gate-->
-    <!--view-transitions-opt-in-->
-    <title>scroll-animation: motion for editorial sites, on five clocks</title>
+    <title>scroll-animation: page and scroll motion that arrives once</title>
     <meta
       name="description"
-      content="A skill for coding agents: tested, copy-and-own scroll animation blocks for GSAP, Motion and CSS, the references behind them, and a CLI."
+      content="A skill for coding agents: a tested vanilla motion pack and its routes for plain HTML, Astro and Next.js. Page transitions, entrances, reveals, pinned scenes, loaders and media, with nothing animating twice."
     />
-    <link rel="stylesheet" href="/src/styles/home.css" />
-    <script type="module" blocking="render" src="/src/pages/transitions.ts"></script>
     <script type="module" src="/src/pages/home.ts"></script>
   </head>
   <body>
-    <!-- Fixed UI stays outside #smooth-wrapper: ScrollSmoother transforms the content, and fixed stops working there. -->
-    <header class="site-header" data-header data-header-ink-default="dark" data-header-ink="dark">
+    <header class="site-header">
       <a class="site-header__mark" href="/">scroll-animation</a>
       <nav class="site-header__nav" aria-label="Site">
         <a href="/" aria-current="page">Home</a>
         <a href="/guide/">Guide</a>
+        <a href="https://github.com/gabros20/scroll-animation-skill">GitHub</a>
       </nav>
     </header>
 
-    <div id="smooth-wrapper">
-      <div id="smooth-content">
-        <main id="main">
-          <section class="hero" data-header-theme="dark">
-            <div class="hero__decor" aria-hidden="true">
-              <span class="orb orb--large" data-speed="clamp(0.75)"></span>
-              <span class="orb orb--small" data-speed="clamp(1.2)"></span>
-              <span class="orb orb--ring" data-lag="0.35"></span>
+    <main id="main">
+      <section class="hero" data-theme="dark">
+        <div class="hero__decor" aria-hidden="true">
+          <span class="orb orb--large" data-scroll-fx="parallax" style="--fx-parallax: 90px"></span>
+          <span class="orb orb--small" data-scroll-fx="parallax" style="--fx-parallax: -40px"></span>
+        </div>
+        <div class="hero__body">
+          <p class="eyebrow" data-enter="fade">scroll-animation 3.0 · a skill for coding agents</p>
+          <h1 class="hero__title" data-split data-enter-order="1">Motion that arrives once</h1>
+          <p class="hero__lede" data-enter data-enter-order="3">
+            A tested vanilla pack and the routes that wire it into plain HTML, Astro and Next.js: page transitions,
+            entrances, reveals, pinned scenes, loaders and media. Nothing animates twice. This page runs on it.
+          </p>
+          <p class="actions" data-enter data-enter-order="4">
+            <a class="button button--solid" href="/guide/">Read the guide</a>
+            <a class="button" href="https://github.com/gabros20/scroll-animation-skill">Install it</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="intro" data-theme="light">
+        <motion-reveal>
+          <p class="eyebrow">The arrival rule</p>
+          <h2 class="section-title">One thing animates an arrival</h2>
+        </motion-reveal>
+        <motion-reveal class="intro__text">
+          <p>
+            The view transition, or the page's entrances after it has finished: never both. A classic script, first in
+            the head, decides before the first frame whether this is a fresh visit, a link on the site or the back
+            button, and holds the entrances until the page has arrived. Back and forward show the page at rest.
+          </p>
+        </motion-reveal>
+      </section>
+
+      <section class="ladder" data-theme="dark" aria-labelledby="ladder-title">
+        <motion-pin style="--runway: 3.5">
+          <div class="ladder__stage" data-pin-stage>
+            <div class="ladder__head">
+              <p class="eyebrow">The ladder</p>
+              <h2 class="section-title" id="ladder-title">Take the lowest rung that does the job</h2>
+              <div class="ladder__meter" aria-hidden="true"><span></span></div>
             </div>
-            <div class="hero__body">
-              <p class="eyebrow">scroll-animation · a skill for coding agents</p>
-              <h1 class="hero__title" data-split-words>Every animation runs on one of five clocks</h1>
-              <p class="hero__lede">
-                Tested, copy-and-own blocks for GSAP, Motion and CSS, the references that explain every decision, and
-                a CLI that copies the blocks into your project. This page is built from them.
+            <article class="act" data-act>
+              <span class="act__n" aria-hidden="true">01</span>
+              <p class="act__count">Rung 1 of 3</p>
+              <h3 class="act__title">CSS</h3>
+              <p>
+                Entrances, the states reveals switch between, scroll and view timelines, sticky pins and the view
+                transition itself. No script on the first screen, and the static style is always the finished state.
               </p>
-              <p><a class="button" href="/guide/">Read the guide</a></p>
-            </div>
-          </section>
-
-          <section class="intro" data-header-theme="light" data-reveal>
-            <h2 class="section-title" data-split-reveal>Name the clock first</h2>
-            <p class="intro__text" data-reveal-item>
-              It decides the cost, the engine and which traps apply. Trigger first; promote to scroll or media only
-              where the reader should drive the motion.
-            </p>
-          </section>
-
-          <section class="clocks" data-scene-root data-header-theme="light" aria-label="The five clocks">
-            <div class="clocks__pin" data-scene-pin>
-              <div class="dial" aria-hidden="true">
-                <div class="dial__row" data-clock="trigger">
-                  <span class="dial__name">trigger</span><span class="dial__meter"><span data-clock-fill></span></span>
-                </div>
-                <div class="dial__row" data-clock="scroll">
-                  <span class="dial__name">scroll</span><span class="dial__meter"><span data-clock-fill></span></span>
-                </div>
-                <div class="dial__row" data-clock="media">
-                  <span class="dial__name">media</span><span class="dial__meter"><span data-clock-fill></span></span>
-                </div>
-                <div class="dial__row" data-clock="render">
-                  <span class="dial__name">render</span><span class="dial__meter"><span data-clock-fill></span></span>
-                </div>
-                <div class="dial__row" data-clock="route">
-                  <span class="dial__name">route</span><span class="dial__meter"><span data-clock-fill></span></span>
-                </div>
-              </div>
-            </div>
-            <div class="clocks__acts" data-scene-content>
-              <article class="act" data-reveal>
-                <p class="act__count" data-reveal-item>Clock 1 of 5</p>
-                <h3 class="act__title" data-reveal-item>Trigger</h3>
-                <p data-reveal-item>
-                  Plays once when content arrives: an entrance on the measured curve, a headline split into words by
-                  the build, a number counting up. <code>reveal</code>, <code>split-words</code>,
-                  <code>split-reveal</code>, <code>count-up</code>.
-                </p>
-              </article>
-              <article class="act" data-reveal>
-                <p class="act__count" data-reveal-item>Clock 2 of 5</p>
-                <h3 class="act__title" data-reveal-item>Scroll</h3>
-                <p data-reveal-item>
-                  A function of the reader's position in a range: this pinned scene, the rail below, the header's ink.
-                  Under ScrollSmoother every scroll-linked value comes from ScrollTrigger. <code>pinned-scene</code>,
-                  <code>horizontal-rail</code>, <code>header-theme</code>.
-                </p>
-              </article>
-              <article class="act" data-reveal>
-                <p class="act__count" data-reveal-item>Clock 3 of 5</p>
-                <h3 class="act__title" data-reveal-item>Media</h3>
-                <p data-reveal-item>
-                  Follows what a video decoder presents: a scrubbed video, an image sequence on a canvas, a loop with
-                  a pause control. Heavy media is prepared at build time and probed, never assumed.
-                  <code>scrub-video</code>, <code>frame-sequence</code>, <code>loop-video</code>.
-                </p>
-              </article>
-              <article class="act" data-reveal>
-                <p class="act__count" data-reveal-item>Clock 4 of 5</p>
-                <h3 class="act__title" data-reveal-item>Render</h3>
-                <p data-reveal-item>
-                  A render loop: WebGL or a canvas drawing every frame, on the same tick as the scroll. Per-frame work
-                  stops off-screen, in hidden tabs and in hidden routes.
-                </p>
-              </article>
-              <article class="act" data-reveal>
-                <p class="act__count" data-reveal-item>Clock 5 of 5</p>
-                <h3 class="act__title" data-reveal-item>Route</h3>
-                <p data-reveal-item>
-                  Once per navigation or page load: this page and the guide crossfade into each other in a view
-                  transition while the header holds still, each navigation typed forward or back. The scroll authority
-                  takes up where the navigation left the page. <code>view-transitions</code>,
-                  <code>flip-transition</code>, <code>preloader</code>.
-                </p>
-              </article>
-            </div>
-          </section>
-
-          <section class="intro" data-header-theme="dark" data-reveal>
-            <h2 class="section-title" data-split-reveal>Each job goes to the engine that does it best</h2>
-            <p class="intro__text" data-reveal-item>
-              CSS for decoration, Motion for React component and section motion, GSAP for timelines and its plugins.
-              When a route already loads GSAP, its entrances use GSAP rather than adding Motion.
-            </p>
-          </section>
-
-          <section class="engines" data-scene-root data-rail data-header-theme="dark">
-            <div class="engines__pin" data-scene-pin>
-              <div class="engines__track" data-rail-track role="region" aria-label="The engine map">
-                <article class="engine" data-rail-panel>
-                  <p class="engine__name">CSS</p>
-                  <h3 class="engine__job">Decoration</h3>
-                  <p>
-                    Parallax, fades and a reading-progress bar on scroll and view timelines, opted in with
-                    <code>data-scroll-fx</code>. No script; Firefox, reduced motion and ScrollSmoother pages show the
-                    static state.
-                  </p>
-                  <a href="/guide/#decoration">The guide's parallax figure</a>
-                </article>
-                <article class="engine" data-rail-panel>
-                  <p class="engine__name">Motion</p>
-                  <h3 class="engine__job">React components and sections</h3>
-                  <p>
-                    <code>Reveal</code>, <code>PinnedScene</code>, <code>ScrubVideo</code> and <code>SplitWords</code>
-                    under LazyMotion strict, reduced motion followed live. Scroll-linked styles are written by hand,
-                    never bound through <code>style</code>.
-                  </p>
-                  <a href="/guide/#clocks">The five clocks</a>
-                </article>
-                <article class="engine" data-rail-panel>
-                  <p class="engine__name">GSAP</p>
-                  <h3 class="engine__job">Timelines and plugins</h3>
-                  <p>
-                    ScrollTrigger pins, SplitText, and ScrollSmoother on a legacy site. This page keeps the smoother as
-                    that example: it owns scrolling, and ScrollTrigger pins the clocks and this rail.
-                  </p>
-                  <a href="/guide/#authority">One scroll authority per page</a>
-                </article>
-                <article class="engine" data-rail-panel>
-                  <p class="engine__name">Three</p>
-                  <h3 class="engine__job">The render clock</h3>
-                  <p>
-                    WebGL on the scroll's own tick: <code>advance()</code> from the GSAP ticker, after the scroll, lands
-                    a plane on its DOM box in the same frame. Under reduced motion, a poster; the canvas never mounts.
-                  </p>
-                  <a href="/guide/#reduced-motion">Reduced motion</a>
-                </article>
-              </div>
-            </div>
-            <div data-scene-spacer aria-hidden="true"></div>
-          </section>
-
-          <section class="stats" data-header-theme="light" data-count-ups aria-label="The skill in numbers">
-            <ul class="stats__list">
-              <li class="stat">
-                <span class="stat__value"><span data-count-up>5</span></span>
-                <span class="stat__label">clocks: trigger, scroll, media, render, route</span>
-              </li>
-              <li class="stat">
-                <span class="stat__value"><span data-count-up>3</span></span>
-                <span class="stat__label">scroll authorities: native, Lenis, and ScrollSmoother for legacy sites</span>
-              </li>
-              <li class="stat">
-                <span class="stat__value"><span data-count-up>11</span></span>
-                <span class="stat__label">universal invariants: break one and the motion breaks</span>
-              </li>
-              <li class="stat">
-                <span class="stat__value"><span data-count-up>1.3</span> s</span>
-                <span class="stat__label">the entrance, its curve measured frame by frame</span>
-              </li>
-            </ul>
-          </section>
-
-          <section class="blocks" data-header-theme="dark">
-            <h2 class="section-title" data-split-reveal>The blocks on this page</h2>
-            <div data-reveal>
-              <p class="blocks__lede" data-reveal-item>
-                Copied into <code>src/animation/</code> by <code>scroll-animation add</code> and recorded in its lock
-                file. The page only wires them.
+            </article>
+            <article class="act" data-act>
+              <span class="act__n" aria-hidden="true">02</span>
+              <p class="act__count">Rung 2 of 3</p>
+              <h3 class="act__title">Custom elements</h3>
+              <p>
+                Light-DOM elements own what CSS cannot know: where a block is when the page arrives, a pin's progress
+                by its own box, when a video may play, which frames to decode. <code>motion-reveal</code>,
+                <code>motion-pin</code>, <code>motion-video</code>, <code>motion-sequence</code>,
+                <code>motion-scene</code>.
               </p>
-              <ul class="blocks__list">
-                <li data-reveal-item><code>smooth-smoother</code> ScrollSmoother owns the scroll (legacy; new builds take native or Lenis); reduced motion runs it in native mode</li>
-                <li data-reveal-item><code>pinned-scene</code> the five clocks, pinned by ScrollTrigger</li>
-                <li data-reveal-item><code>horizontal-rail</code> the engine map; a native snap scroller under reduced motion</li>
-                <li data-reveal-item><code>split-words</code> the headline, split into words when the site is built</li>
-                <li data-reveal-item><code>split-reveal</code> these headings, line by line once their font is in</li>
-                <li data-reveal-item><code>reveal</code> the copy, on the measured entrance curve</li>
-                <li data-reveal-item><code>count-up</code> the numbers above, from the final value in the HTML</li>
-                <li data-reveal-item><code>header-theme</code> the header's ink, from the section under it</li>
-                <li data-reveal-item><code>view-transitions</code> the hand-over to the guide and back, its direction from the history step</li>
-                <li data-reveal-item><code>mount</code> creates them in page order on the route's root</li>
-              </ul>
+            </article>
+            <article class="act" data-act>
+              <span class="act__n" aria-hidden="true">03</span>
+              <p class="act__count">Rung 3 of 3</p>
+              <h3 class="act__title">GSAP, for choreography</h3>
+              <p>
+                A timeline with several parts that must stay in step. Never on an element CSS or the pack already
+                animates: one writer per property. Lenis only where inertia is the concept, off on touch.
+              </p>
+            </article>
+          </div>
+        </motion-pin>
+      </section>
+
+      <section class="routes" data-theme="light" aria-labelledby="routes-title">
+        <motion-pin data-rail>
+          <div class="routes__stage" data-pin-stage>
+            <div class="routes__head">
+              <p class="eyebrow">Routes by stack</p>
+              <h2 class="section-title" id="routes-title">One pack, three ways in</h2>
             </div>
-          </section>
+            <div class="routes__track" data-rail-track tabindex="0" role="region" aria-label="Routes by stack">
+              <article class="route">
+                <p class="route__name">Plain HTML</p>
+                <h3 class="route__job">A page, a few pages, a Vite build</h3>
+                <p>
+                  The gate and the opt-in inline in the head, elements as modules, words split by hand or by a build
+                  step. This site is this route.
+                </p>
+              </article>
+              <article class="route">
+                <p class="route__name">Astro</p>
+                <h3 class="route__job">Real page loads, no client router</h3>
+                <p>
+                  <code>MotionHead</code> writes the gate inline from the shipped file and <code>csp.ts</code> hashes
+                  it. Islands are never used for motion: the elements are plain scripts.
+                </p>
+              </article>
+              <article class="route">
+                <p class="route__name">Next.js</p>
+                <h3 class="route__job">A thin adapter</h3>
+                <p>
+                  The same elements, plus <code>ArrivalScope</code> in <code>template.tsx</code>: React runs effects
+                  after its view transition, so the new route's entrances start there.
+                </p>
+              </article>
+              <article class="route">
+                <p class="route__name">Any stack</p>
+                <h3 class="route__job">Then route by job</h3>
+                <p>
+                  Arrival, entrances, loading, scroll, GSAP, media, scenes, accessibility, performance and
+                  verification: each a short reference that ends in something to check.
+                </p>
+              </article>
+            </div>
+          </div>
+        </motion-pin>
+      </section>
 
-          <section class="closing" data-header-theme="light" data-reveal data-reveal-margin="0px">
-            <h2 class="section-title" data-split-reveal>One scroll authority per page</h2>
-            <p class="intro__text" data-reveal-item>
-              This page runs ScrollSmoother, the legacy owner, so sticky, fixed and CSS scroll timelines are out inside
-              its content: the pins are ScrollTrigger's, and the header lives outside the wrapper. The guide scrolls
-              natively and runs its decoration on CSS timelines, which is where a new build starts.
-            </p>
-            <p data-reveal-item><a class="button" href="/guide/">Read the guide</a></p>
-          </section>
-        </main>
+      <section class="measured" data-theme="dark" aria-labelledby="measured-title">
+        <motion-reveal>
+          <p class="eyebrow">Measured, not assumed</p>
+          <h2 class="section-title" id="measured-title">What the tests found</h2>
+        </motion-reveal>
+        <ul class="facts">
+          <li>
+            <motion-reveal class="fact">
+              <span class="fact__value">12 / 12</span>
+              <span class="fact__label">cross-document transitions with the opt-in inline in the head; from a linked stylesheet, 0 to 5 in 12</span>
+            </motion-reveal>
+          </li>
+          <li>
+            <motion-reveal class="fact">
+              <span class="fact__value">149 → 5 ms</span>
+              <span class="fact__label">longest main-thread stall decoding 24 large frames in Chromium: in a burst, then two at a time in a worker</span>
+            </motion-reveal>
+          </li>
+          <li>
+            <motion-reveal class="fact">
+              <span class="fact__value">1 frame</span>
+              <span class="fact__label">how far ScrollTrigger lags behind Lenis without <code>ScrollTrigger.update</code> on Lenis's scroll</span>
+            </motion-reveal>
+          </li>
+          <li>
+            <motion-reveal class="fact">
+              <span class="fact__value">After</span>
+              <span class="fact__label">when React runs effects under its <code>&lt;ViewTransition&gt;</code>: the Next adapter starts entrances there</span>
+            </motion-reveal>
+          </li>
+        </ul>
+      </section>
 
-        <footer class="site-footer" data-header-theme="dark">
-          <p>scroll-animation · <a href="/guide/">Guide</a></p>
-        </footer>
-      </div>
-    </div>
+      <section class="pack" data-theme="light" aria-labelledby="pack-title">
+        <motion-reveal>
+          <p class="eyebrow">The pack</p>
+          <h2 class="section-title" id="pack-title">Copied into your project, then yours</h2>
+        </motion-reveal>
+        <div class="pack__grid">
+          <motion-reveal class="pack__item">
+            <h3><code>core/</code></h3>
+            <p>The gate, arrival, one ticker, entrance CSS, the view-transition opt-in, build-time word splitting.</p>
+          </motion-reveal>
+          <motion-reveal class="pack__item">
+            <h3><code>elements/</code></h3>
+            <p>Reveal, pinned scenes and rails, video loops, image sequences, canvas scenes with a poster hand-off.</p>
+          </motion-reveal>
+          <motion-reveal class="pack__item">
+            <h3><code>loading/</code></h3>
+            <p>A scrim loader that hands off to the entrances, and a preload gate for what the first screen needs.</p>
+          </motion-reveal>
+          <motion-reveal class="pack__item">
+            <h3><code>media/</code></h3>
+            <p>Workers that decode sequence frames and render OffscreenCanvas scenes off the main thread.</p>
+          </motion-reveal>
+          <motion-reveal class="pack__item">
+            <h3><code>scroll/</code></h3>
+            <p>CSS scroll effects, a guarded Lenis, and GSAP set up on the page's one ticker.</p>
+          </motion-reveal>
+          <motion-reveal class="pack__item">
+            <h3><code>stacks/</code></h3>
+            <p>The Astro and Next.js adapters, and the helper that cuts the inline head from the shipped files.</p>
+          </motion-reveal>
+        </div>
+      </section>
+
+      <section class="closing" data-theme="dark">
+        <motion-reveal>
+          <h2 class="section-title">Install it, then ask for the motion</h2>
+          <pre><code>git clone https://github.com/gabros20/scroll-animation-skill
+cd scroll-animation-skill && ./install.sh claude   # or codex, agents, all</code></pre>
+          <p class="actions"><a class="button button--solid" href="/guide/">Read the guide</a></p>
+        </motion-reveal>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-theme="light">
+      <p>scroll-animation 3.0 · <a href="/guide/">Guide</a> · <a href="https://github.com/gabros20/scroll-animation-skill">GitHub</a></p>
+    </footer>
   </body>
 </html>

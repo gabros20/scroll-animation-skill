@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import SplitWords from '../motion/stacks/astro/SplitWords.astro';
+---
+<Base title="Page A">
+  <SplitWords text="Astro page one" data-probe="h1" />
+  <p data-enter data-enter-order="1" data-probe="lede">A lede that rises after the heading.</p>
+  <div class="tall"></div>
+  <motion-reveal id="below" data-probe="below"><div class="block"></div></motion-reveal>
+</Base>

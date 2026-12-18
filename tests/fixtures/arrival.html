@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>Arrival A</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-reveal.css">
+<script type="module" src="/skills/scroll-animation/assets/elements/motion-reveal.js"></script>
+</head>
+<body>
+<header><a href="/tests/fixtures/arrival-2.html" id="next">Page B</a></header>
+<main>
+  <h1 data-enter="words" class="split" data-probe="h1"><span class="word">Arrival</span> <span class="word">page</span> <span class="word">one</span></h1>
+  <p data-enter data-enter-order="1" data-probe="lede">A lede that rises after the heading.</p>
+  <motion-reveal data-probe="onscreen"><div class="block" style="height: 10vh"></div></motion-reveal>
+  <div class="tall"></div>
+  <motion-reveal id="below" data-probe="below"><div class="block"></div></motion-reveal>
+  <div class="tall"></div>
+  <motion-reveal id="end"><p>The last line of the page.</p></motion-reveal>
+</main>
+<script>for (const a of document.querySelectorAll('a')) a.href += location.search</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* motion-scene.css: the poster in place from the first paint; the canvas over it, shown only once the scene has drawn
+   its first frame (data-state="ready"). Give the element a size (aspect-ratio or a parent's box). No JavaScript, print:
+   the poster. */
+motion-scene { position: relative; display: block; overflow: clip; aspect-ratio: var(--scene-ratio, 16 / 10); }
+motion-scene > img,
+motion-scene > picture,
+motion-scene > picture > img,
+motion-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+motion-scene > canvas { opacity: 0; transition: opacity 240ms ease-out; clip-path: inset(1px); }
+motion-scene[data-state="ready"] > canvas { opacity: 1; }
+motion-scene [data-scene-start] { position: absolute; z-index: 1; inset-block-end: 1rem; inset-inline-start: 1rem; }
+motion-scene [data-scene-start][hidden] { display: none; }
+@media print { motion-scene > canvas { display: none; } }

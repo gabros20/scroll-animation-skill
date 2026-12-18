@@ -1,0 +1,4 @@
+node_modules/
+.next/
+src/motion/
+next-env.d.ts
