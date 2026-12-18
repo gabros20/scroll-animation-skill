@@ -14,7 +14,7 @@ only a thin adapter per stack differs. Every path in it is covered by a browser 
 Copy it; never rewrite it from memory.
 
 Not this skill: UI micro-interactions and component motion in apps (`frontend`), 3D modelling and materials (`3d`),
-layout scaling (`fluid-design`; this skill reads its header height and units).
+layout sizing (`fluid-design`: size with its tokens; `data-fluid-fit` on a pin stage fits its content to the screen).
 
 ## Context check
 

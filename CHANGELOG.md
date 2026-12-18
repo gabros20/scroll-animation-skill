@@ -9,8 +9,10 @@ the newest release heading below, and the release tag.
 
 ## [Unreleased]
 
-### Added
-- Queue unreleased changes here.
+### Changed
+- SKILL.md's boundary line points at fluid-design 3: size with its tokens, and `data-fluid-fit` on
+  a pin stage fits its content to the screen. The pack never read fluid-design's header height or
+  units; the old line said it did.
 
 ## [3.1.0] - 2026-12-18
 
