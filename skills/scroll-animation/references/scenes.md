@@ -15,7 +15,7 @@ Produces: a registered scene module (and optional worker), `<motion-scene>` mark
 2. Main-thread scenes
 3. Worker scenes (OffscreenCanvas)
 4. Tiers and loading
-5. The poster hand-off
+5. The poster hand-off and activation
 6. Rules
 
 ## 1. The element
@@ -72,7 +72,8 @@ serveScene(({ canvas, width, height, dpr, reducedMotion, assets }) => {
 });
 ```
 
-- `ready` is posted after the first frame is drawn, so the canvas never fades in empty; a throw posts `error`.
+- `ready` is posted after the first frame is drawn; the element then waits for it to be presented before the fade
+  (§5). A throw posts `error`.
 - Detect WebGL in the worker: a main-thread check can pass where worker WebGL fails (Safari 16.4–16.6 shipped
   OffscreenCanvas with 2D only).
 - On fallback the element replaces the transferred canvas with a fresh one (a transferred canvas can't get a
@@ -91,12 +92,40 @@ Never before first paint, under a view transition, or while prerendered. Until i
 button exist: zero engine bytes. At most one scene plays at a time; others pause. Off screen and in hidden tabs they
 pause; a bfcache restore resumes without mounting twice.
 
-## 5. The poster hand-off
+## 5. The poster hand-off and activation
 
-The canvas fades in over the poster only after the first frame, and **the first frame must match the poster**. A
-scene that "develops" from another state (starting at progress 0.35 over a finished poster) visibly un-develops what
-the reader was already looking at. Render the poster from the scene at the state it starts in. Any error or lost
-context leaves the poster; an interactive scene offers a retry.
+The poster is the LCP and stays painted; never fade the poster itself in or out. The canvas fades in over it only
+after its first frame, and **the first frame must match the poster**. A scene that "develops" from another state
+(starting at progress 0.35 over a finished poster) visibly un-develops what the reader was already looking at. Render
+the poster from the scene at the state it starts in. Any error or lost context leaves the poster; an interactive
+scene offers a retry.
+
+**Drawn is not shown.** A frame drawn inside a long task reaches the screen a frame or more later; a canvas faded in
+before that flashes empty (seen as the hero going grey for ~3 frames between poster and scene). `mount` resolves after
+the first draw, and `<motion-scene>` waits two animation frames, until that frame is presented, before
+`data-state="ready"` starts the fade.
+
+**Activation.** No frame of a scene's set-up may run over 50 ms. Measured on a hero shader: decode for `texImage2D`,
+mipmaps and a synchronous compile in one frame made a 54 ms long animation frame ending exactly at `ready`; spread
+over frames, none. Spread it:
+
+```js
+// decode off the main thread, from the poster's URL (the HTTP cache already has it)
+const res = await fetch(poster.currentSrc, { signal })
+const bitmap = await createImageBitmap(await res.blob(), { imageOrientation: 'flipY' }) // WebGL ignores UNPACK_FLIP_Y for ImageBitmap
+// compile without blocking where the extension exists, a frame at a time
+const ext = gl.getExtension('KHR_parallel_shader_compile')
+gl.linkProgram(program)
+while (ext && !gl.getProgramParameter(program, ext.COMPLETION_STATUS_KHR)) await frame()
+// upload in a frame of its own; mipmaps only for a texture drawn smaller than it is
+await frame(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
+await frame(); draw()           // the first frame, matching the poster; then resolve mount
+```
+
+An engine that compiles synchronously (OGL, Three.js) still benefits: link the same source once through the
+extension first and its own compile hits the driver's cache. If set-up can't be split, run the scene in a worker
+(§3). Start the scene's own motion after the canvas has faded in, from the state the poster shows, so nothing jumps
+during the cross-fade. `verify-motion --scenes` fails a long frame during activation (Chromium).
 
 ## 6. Rules
 

@@ -8,6 +8,15 @@ export async function mount(host, { canvas, ticker, maxDpr, width, height }) {
   }
   size(width, height, maxDpr)
   draw(0)
+  // For the hand-off test: how many frames passed between this first draw and data-state="ready".
+  let frames = 0
+  const count = () => { frames++; if (frames < 10) requestAnimationFrame(count) }
+  requestAnimationFrame(count)
+  new MutationObserver((_, mo) => {
+    if (host.dataset.state !== 'ready') return
+    host.dataset.readyAfterFrames = String(frames)
+    mo.disconnect()
+  }).observe(host, { attributes: true, attributeFilter: ['data-state'] })
   let off = null
   return {
     play: () => (off ??= ticker.add((t) => draw(t))),

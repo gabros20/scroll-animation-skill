@@ -1,6 +1,6 @@
-// elements/motion-scene + media/scene-worker.js: loads after arrival, fades in over its poster only once drawn,
-// renders in an OffscreenCanvas worker where it can and on the main thread where it can't, plays one at a time,
-// falls back to the poster on error, and stays a poster under reduced motion.
+// elements/motion-scene + media/scene-worker.js: loads after arrival, fades in over its poster only once its first
+// frame is presented, renders in an OffscreenCanvas worker where it can and on the main thread where it can't, plays
+// one at a time, falls back to the poster on error, and stays a poster under reduced motion.
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { open, arrived } from '../lib/browser.mjs'
@@ -49,6 +49,14 @@ test('main-thread and worker scenes: ready, shown over the poster, one playing a
   await page.waitForFunction(() => document.getElementById('off').hasAttribute('data-playing'))
   assert.equal(await animates(page, 'off'), true, 'the worker scene animates')
   assert.deepEqual(page.errors, [])
+})
+
+test('the canvas is shown only after its first frame has been presented, not just drawn', async () => {
+  const page = await env.page(SC)
+  await arrived(page)
+  await ready(page, 'main')
+  const frames = Number(await page.evaluate(() => document.getElementById('main').dataset.readyAfterFrames))
+  assert.ok(frames >= 2, `ready came ${frames} frame(s) after the first draw; it must wait until that frame is presented`)
 })
 
 test('a worker that cannot get a context falls back to the main thread; an unknown scene keeps its poster', async () => {

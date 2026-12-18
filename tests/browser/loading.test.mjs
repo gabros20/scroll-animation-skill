@@ -14,17 +14,23 @@ const settled = (page) => page.waitForFunction(() => document.getAnimations().ev
 
 test('loader, fresh visit: shows, reports progress, leaves, then the page arrives', async () => {
   const page = await env.page(null)
-  const t0 = Date.now()
+  // Times are taken in the page: a selector wait from Node can notice "leaving" hundreds of ms late and shrink the wipe.
+  await page.addInitScript(() => {
+    const t = (/** @type {any} */ (window).__loaderTimes = {})
+    new MutationObserver(() => {
+      if (document.querySelector('motion-loader')?.getAttribute('data-state') === 'leaving') t.leaving ??= performance.now()
+      if (document.documentElement.hasAttribute('data-arrived')) t.arrived ??= performance.now()
+    }).observe(document, { subtree: true, childList: true, attributes: true })
+  })
   await page.goto(env.url + L, { waitUntil: 'commit' })
   await page.waitForSelector('main[inert]', { state: 'attached' }) // a selector wait survives the document swap at commit
   assert.equal(await page.locator('main').getAttribute('aria-busy'), 'true')
   await page.waitForSelector('motion-loader[data-state="leaving"]', { state: 'attached', timeout: 5000 })
-  const leaving = Date.now() - t0
   assert.equal(await page.locator('motion-loader').getAttribute('aria-valuenow'), '100')
   await arrived(page)
-  const total = Date.now() - t0
-  assert.ok(leaving >= 750, `left after ${leaving} ms (the image takes 800)`)
-  assert.ok(total - leaving >= 450, `arrived ${total - leaving} ms after the leave began (600 ms wipe)`)
+  const { leaving, arrived: at } = await page.evaluate(() => /** @type {any} */ (window).__loaderTimes)
+  assert.ok(leaving >= 750, `left after ${Math.round(leaving)} ms (the image takes 800)`)
+  assert.ok(at - leaving >= 450, `arrived ${Math.round(at - leaving)} ms after the leave began (600 ms wipe)`)
   assert.equal(await page.locator('motion-loader').count(), 0)
   assert.equal(await page.locator('main').getAttribute('inert'), null)
   await settled(page)

@@ -27,7 +27,9 @@ Checks (none named: --arrival --reveal --scenes):
   --reveal            step-scrolls to the bottom: every <motion-reveal> ends revealed and opaque, and none that
                       was on screen when the page arrived was ever hidden
   --scenes            for each <motion-pin>, scrolls to progress .1, .5 and .9 by the stage's own ruler: the stage
-                      is pinned (top 0) and --p matches; a rail's last panel ends at the stage edge at progress 1
+                      is pinned (top 0) and --p matches; a rail's last panel ends at the stage edge at progress 1.
+                      Each visible-tier <motion-scene> is brought on screen until ready: no frame over 50 ms while
+                      it activates (Chromium)
   --font-swap         a fresh load with every font held back 1.5 s: the layout shift when they land (Chromium;
                       fails above 0.01)
 
@@ -214,12 +216,55 @@ async function checkReveal(page, url) {
   return { verdict: problems.length ? 'fail' : 'pass', problems, count }
 }
 
+/** In the page before it loads: long animation frames, and when each <motion-scene> starts loading and is ready. */
+function activationRecorder() {
+  const w = /** @type {any} */ (window)
+  w.__vmLoaf = []
+  w.__vmScene = {}
+  w.__vmLoafOn = !!PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')
+  if (w.__vmLoafOn) new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__vmLoaf.push([e.startTime, e.duration]) }).observe({ type: 'long-animation-frame', buffered: true })
+  new MutationObserver((list) => {
+    for (const m of list) {
+      const el = /** @type {HTMLElement} */ (m.target)
+      if (el.localName !== 'motion-scene' || !el.dataset.state) continue
+      const key = el.id || `motion-scene[scene="${el.getAttribute('scene')}"] #${[...document.querySelectorAll('motion-scene')].indexOf(el)}`
+      ;(w.__vmScene[key] ??= {})[el.dataset.state] ??= performance.now()
+    }
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] })
+}
+
+/** Each visible-tier <motion-scene> is brought on screen until it is ready; no frame over 50 ms while it activates. */
+async function checkActivation(page) {
+  const count = await page.evaluate(() => document.querySelectorAll('motion-scene:not([load="interaction"])').length)
+  if (!count) return { count: 0, problems: [] }
+  for (let i = 0; i < count; i++) {
+    await page.evaluate((i) => document.querySelectorAll('motion-scene:not([load="interaction"])')[i].scrollIntoView({ block: 'center' }), i)
+    await page.waitForFunction((i) => /ready|error/.test(document.querySelectorAll('motion-scene:not([load="interaction"])')[i].dataset.state ?? ''), i, { timeout: 8000 }).catch(() => {})
+  }
+  const { loaf, on, scene } = await page.evaluate(() => ({ loaf: /** @type {any} */ (window).__vmLoaf, on: /** @type {any} */ (window).__vmLoafOn, scene: /** @type {any} */ (window).__vmScene }))
+  if (!on) return { count, problems: [], note: 'activation frames are measured in Chromium only (long-animation-frame)' }
+  const problems = []
+  for (const [id, t] of Object.entries(scene)) {
+    if (t.loading === undefined || t.ready === undefined) continue
+    for (const [start, duration] of loaf) {
+      if (duration > 50 && start < t.ready && start + duration > t.loading) {
+        problems.push(`${id}: a ${Math.round(duration)} ms frame while it activated: decode off the main thread (createImageBitmap), compile with KHR_parallel_shader_compile, upload in a frame of its own (headless Chromium draws WebGL in software: confirm in a real browser)`)
+      }
+    }
+  }
+  return { count, problems }
+}
+
 async function checkScenes(page, url) {
+  await page.addInitScript(activationRecorder)
   await page.goto(url)
   await page.waitForFunction(() => document.documentElement.hasAttribute('data-arrived'), null, { timeout: 5500 }).catch(() => {})
+  const activation = await checkActivation(page)
   const count = await page.evaluate(() => document.querySelectorAll('motion-pin').length)
-  if (!count) return { verdict: 'skip', reason: 'no <motion-pin> on the page', problems: [] }
-  const problems = []
+  if (!count && !activation.count) return { verdict: 'skip', reason: 'no <motion-pin> or <motion-scene> on the page', problems: [] }
+  const problems = [...activation.problems]
+  const extra = { scenes: activation.count, ...(activation.note && { reason: activation.note }) }
+  if (!count) return { verdict: problems.length ? 'fail' : 'pass', problems, ...extra }
   for (let i = 0; i < count; i++) {
     for (const p of [0.1, 0.5, 0.9, 1]) {
       const r = await page.evaluate(([i, p]) => new Promise((resolve) => {
@@ -248,7 +293,7 @@ async function checkScenes(page, url) {
       if (p === 1 && r.railGap !== null && Math.abs(r.railGap) > 1) problems.push(`${r.id}: the last panel ends ${Math.round(r.railGap)} px from the stage edge at progress 1`)
     }
   }
-  return { verdict: problems.length ? 'fail' : 'pass', problems, count }
+  return { verdict: problems.length ? 'fail' : 'pass', problems, count, ...extra }
 }
 
 async function checkFontSwap(context, url) {

@@ -7,8 +7,10 @@
  *
  * A canvas scene (WebGL, 2D, any engine) behind one contract, loaded by tier and only after the page has arrived
  * (core/arrival.js): never before first paint, under a view transition or while prerendered. The canvas fades in over
- * the poster only once the scene has drawn its first frame, and that first frame must match the poster (a scene that
- * "develops" from a different state un-develops the visible poster). Any error or lost context leaves the poster.
+ * the poster only once the scene's first frame has been presented (drawn is not shown: a frame drawn in a long task
+ * reaches the screen later, and a canvas faded in before it flashes empty), and that first frame must match the
+ * poster (a scene that "develops" from a different state un-develops the visible poster). Any error or lost context
+ * leaves the poster. Scenes spread their set-up over frames: references/scenes.md, "Activation".
  *
  * Register scenes once, where your bundler can see the imports:
  *   MotionScene.register('ink', { main: () => import('./scenes/ink.js') });           a module: mount(host, opts)
@@ -33,6 +35,8 @@ import { prefersReducedMotion, onReducedMotionChange } from '../core/reduced.js'
 /** @type {Map<string, Entry>} */ const registry = new Map();
 /** @type {Set<MotionScene>} */ const playing = new Set();
 const maxDpr = () => Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.5 : 2);
+/** Resolves once a frame drawn before the call has reached the screen: two animation frames later. */
+const presented = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 const offscreen = () => typeof HTMLCanvasElement !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 
 export class MotionScene extends HTMLElement {
@@ -97,6 +101,8 @@ export class MotionScene extends HTMLElement {
         this.dataset.thread = 'main';
       }
       if (!instance) throw new Error('no thread could run the scene');
+      if (life.signal.aborted) return instance.dispose();
+      await presented();
       if (life.signal.aborted) return instance.dispose();
       this.#instance = instance;
       this.#canvas?.addEventListener('webglcontextlost', () => this.#fail(), { signal: life.signal });

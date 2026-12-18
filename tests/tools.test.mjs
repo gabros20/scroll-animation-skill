@@ -57,6 +57,14 @@ test('verify-motion: a pin passes by its own ruler', async () => {
   assert.equal(r.status, 0, r.out)
 })
 
+test('verify-motion: canvas scenes that activate within a frame pass; one that blocks 120 ms on set-up fails', async () => {
+  const good = await verify('scene.html', '--scenes')
+  assert.equal(good.status, 0, good.out)
+  const bad = await verify('scene-stall.html', '--scenes')
+  assert.equal(bad.status, 1, bad.out)
+  assert.match(bad.out, /#?stall: a \d+ ms frame while it activated/)
+})
+
 test('verify-motion: fails a heading animated in after it was shown, and a pin under overflow: hidden', async () => {
   const r = await verify('broken.html', '--arrival', '--scenes')
   assert.equal(r.status, 1, r.out)

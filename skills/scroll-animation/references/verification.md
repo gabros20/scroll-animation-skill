@@ -61,7 +61,7 @@ It skips `node_modules`, build output and the pack's own copy (any folder holdin
 | `--arrival` | the page arrives within 5 s; over at least a second of frames nothing watched is seen, hidden and shown again; every entrance ends opaque |
 | `--nav [selector]` | after a link: arrival `site`, no entrance part-way while the transition runs, nothing flips; after back: arrival `history`, nothing part-way |
 | `--reveal` | no reveal on screen at arrival was hidden; step-scrolled to the bottom, every `<motion-reveal>` is revealed and opaque |
-| `--scenes` | each `<motion-pin>` at progress 0.1/0.5/0.9/1 by its own ruler: stage at top 0, `--p` within 0.02, a rail's last panel at the stage edge at 1 |
+| `--scenes` | each `<motion-pin>` at progress 0.1/0.5/0.9/1 by its own ruler: stage at top 0, `--p` within 0.02, a rail's last panel at the stage edge at 1; each visible-tier `<motion-scene>` brought on screen until ready, with no frame over 50 ms while it activates (Chromium; headless draws WebGL in software, so confirm a failure in a real browser) |
 | `--font-swap` | with fonts held back 1.5 s, the swap shifts layout ≤ 0.01 (Chromium) |
 
 `report.json` holds every check per viewport. Exit 0 all passed (or nothing to check: `SKIP`), 1 a failure, 2 usage.

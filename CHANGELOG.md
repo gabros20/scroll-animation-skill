@@ -12,6 +12,25 @@ the newest release heading below, and the release tag.
 ### Added
 - Queue unreleased changes here.
 
+## [3.0.1] - 2026-12-18
+
+### Fixed
+- **A scene's hand-off no longer flashes empty.** `<motion-scene>` faded the canvas in as soon as `mount` resolved,
+  but a frame drawn inside a long task reaches the screen later: on a site's hero the picture went grey for ~3 frames
+  between poster and scene. The element now waits until the first frame has been presented (two animation frames)
+  before `data-state="ready"` starts the fade.
+- **The loader test measured the wipe from Node.** A selector wait can notice `leaving` ~500 ms late, so the test
+  failed about one run in three on a correct 630 ms wipe; it now takes both times in the page.
+
+### Added
+- **Activation rules for scenes** (`references/scenes.md` §5): no set-up frame over 50 ms. Decode with
+  `createImageBitmap` from the poster's URL, compile with `KHR_parallel_shader_compile` (also warms engines that
+  compile synchronously), upload in a frame of its own, mipmaps only for a texture drawn smaller than it is, and start
+  the scene's own motion after the cross-fade. Measured on a hero shader: one 54 ms long frame ending at `ready`
+  before; none after.
+- **`verify-motion --scenes` checks canvas scenes:** each visible-tier `<motion-scene>` is brought on screen until
+  ready, and a long animation frame over 50 ms during its activation fails (Chromium).
+
 ## [3.0.0] - 2026-12-18
 
 A rewrite around the browser platform. The pack is plain JavaScript and CSS (light-DOM custom elements, one inline
@@ -512,7 +531,8 @@ scrubbed-video scene per page, looping video, header ink that follows the sectio
 scroll wells, and brownfield coexistence with GSAP and Lenis, for Motion and GSAP, plus the
 static audit, the runtime verifier and the anchor check.
 
-[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v3.0.0
 [2.2.1]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.2.1
 [2.2.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v2.2.0

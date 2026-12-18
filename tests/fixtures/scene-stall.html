@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--head-->
+<title>A scene that stalls on activation</title>
+<link rel="stylesheet" href="/tests/fixtures/base.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/core/motion.css">
+<link rel="stylesheet" href="/skills/scroll-animation/assets/elements/motion-scene.css">
+<script type="module">
+  import { MotionScene } from '/skills/scroll-animation/assets/elements/motion-scene.js'
+  MotionScene.register('stall', { main: () => import('/tests/fixtures/scenes/stall.js') })
+</script>
+<style>motion-scene { width: 50vw; --scene-ratio: 16 / 5; margin: 1rem 0; }</style>
+</head>
+<body>
+<main>
+  <motion-scene id="stall" scene="stall"><img src="/tests/.scratch/hero.jpg" alt="Poster"></motion-scene>
+</main>
+</body>
+</html>

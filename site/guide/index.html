@@ -136,7 +136,7 @@
               Video loops play only while on screen and pause for reduced motion. Image sequences decode two frames at
               a time in a worker: in a burst, Chromium's main thread stalled for 149 ms; through the worker, 5 ms.
               Canvas scenes render on OffscreenCanvas in a worker where it runs, show their poster first and hand off
-              without a flash.
+              only once their first frame is on screen, so nothing flashes.
             </p>
           </motion-reveal>
         </section>
