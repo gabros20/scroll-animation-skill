@@ -9,6 +9,16 @@ the newest release heading below, and the release tag.
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-19
+
+### Fixed
+- **A scene crops like its poster.** [scenes.md](skills/scroll-animation/references/scenes.md) §5: a poster with a
+  focal point (`object-position`) and a shader that covered around the centre showed different parts of the
+  photograph, so the canvas slid sideways as it faded in. Anchor the cover sampling at the poster's computed
+  position (the `uFocus` snippet), send it to a worker scene, and set focal points with a CSS rule per value rather
+  than typed `attr()`, which older browsers drop. Found on a site where both differed: the poster followed the focal
+  point in Chrome only, the canvas never did.
+
 ### Changed
 - SKILL.md's boundary line points at fluid-design 3: size with its tokens, and `data-fluid-fit` on
   a pin stage fits its content to the screen. The pack never read fluid-design's header height or
@@ -551,7 +561,8 @@ scrubbed-video scene per page, looping video, header ink that follows the sectio
 scroll wells, and brownfield coexistence with GSAP and Lenis, for Motion and GSAP, plus the
 static audit, the runtime verifier and the anchor check.
 
-[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/gabros20/scroll-animation-skill/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/gabros20/scroll-animation-skill/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/gabros20/scroll-animation-skill/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gabros20/scroll-animation-skill/releases/tag/v3.0.0

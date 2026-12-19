@@ -100,6 +100,28 @@ after its first frame, and **the first frame must match the poster**. A scene th
 the poster from the scene at the state it starts in. Any error or lost context leaves the poster; an interactive
 scene offers a retry.
 
+**Crop like the poster.** A poster with `object-fit: cover` and an `object-position` (a focal point) shows a
+different part of the photograph than a shader that covers around the centre, and the canvas slides sideways as it
+fades in. Read the poster's computed position once at mount and anchor the cover sampling there; it is
+`object-position`'s own maths (offset = (1 − visible) × focus), so every frame shape matches:
+
+```js
+const [fx, fy] = getComputedStyle(poster).objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5))
+gl.uniform2f(uFocus, fx, 1 - fy) // GL's y points up
+```
+```glsl
+vec2 cover(vec2 uv) {
+  float ra = uRes.x / uRes.y, ri = uImg.x / uImg.y;
+  vec2 s = ra > ri ? vec2(1.0, ri / ra) : vec2(ra / ri, 1.0);
+  return (uv - uFocus) * s + uFocus;
+}
+```
+
+A worker scene can't read styles: read the position on the main thread and send it with the canvas. Set the focal
+point in CSS with a rule per value (`img[data-focus-x="37"] { --focus-x: 37%; }`, then
+`object-position: var(--focus-x, 50%) var(--focus-y, 50%)`), not typed `attr()`: that reached every engine only in
+December 2026, and the browsers before it centre the poster while the canvas follows the attribute.
+
 **Drawn is not shown.** A frame drawn inside a long task reaches the screen a frame or more later; a canvas faded in
 before that flashes empty (seen as the hero going grey for ~3 frames between poster and scene). `mount` resolves after
 the first draw, and `<motion-scene>` waits two animation frames, until that frame is presented, before

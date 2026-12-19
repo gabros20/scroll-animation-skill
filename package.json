@@ -1,6 +1,6 @@
 {
   "name": "scroll-animation-cli",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "private": true,
   "description": "The scroll-animation skill's repository: the runtime pack lives in skills/scroll-animation/assets, copied into projects; the CLI here is media recipes.",
   "license": "MIT",
